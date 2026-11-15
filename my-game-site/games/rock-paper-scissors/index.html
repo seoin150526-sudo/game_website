@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>가위바위보 배틀</title>
+  <meta name="description" content="가위바위보를 해서 이기면 상대 HP를 깎는 전투 게임" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body class="rpsb-page">
+  <!--
+    [게임 아카이브에 합칠 때]
+    data-archive-url 에 게임 목록 페이지 주소를 적으면 '나가기' 버튼이 그 주소로 이동합니다.
+    예) data-archive-url="../../index.html"
+    비워두면 단독 실행 모드로 동작합니다.
+  -->
+  <main id="rpsb-root" class="rpsb-root" data-archive-url="../../index.html">
+
+    <!-- ===== 1. 시작 화면 ===== -->
+    <section class="rpsb-screen rpsb-screen--title rpsb-is-active" data-screen="title">
+      <canvas class="rpsb-forest" aria-hidden="true"></canvas>
+      <div class="rpsb-fireflies" aria-hidden="true"></div>
+      <div class="rpsb-title">
+        <p class="rpsb-title__kicker">✦ 숲속 마법사 대결 ✦</p>
+        <h1 class="rpsb-title__logo">
+          <span class="rpsb-title__logo-main">가위바위보</span>
+          <span class="rpsb-title__logo-sub">배틀</span>
+        </h1>
+        <p class="rpsb-title__desc">가위바위보를 해서 이기면 상대 HP를 깎는 전투 게임</p>
+        <div class="rpsb-title__duel" aria-hidden="true">
+          <div class="rpsb-title__wiz" data-wiz="healer"></div>
+          <span class="rpsb-title__vs">VS</span>
+          <div class="rpsb-title__wiz rpsb-title__wiz--enemy" data-wiz="striker"></div>
+        </div>
+        <div class="rpsb-profile">
+          <span class="rpsb-profile__lv">Lv.<b data-ref="level">1</b></span>
+          <div class="rpsb-exp"><div class="rpsb-exp__fill" data-ref="expFill"></div></div>
+          <span class="rpsb-profile__exp" data-ref="expText">0 / 50 EXP</span>
+          <span class="rpsb-profile__record" data-ref="record">0승 0패</span>
+        </div>
+        <div class="rpsb-title__buttons">
+          <button type="button" class="rpsb-btn rpsb-btn--primary" data-action="start">시작</button>
+          <button type="button" class="rpsb-btn" data-action="exit">게임 목록으로</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 2. 마법사 고르기 ===== -->
+    <section class="rpsb-screen rpsb-screen--select" data-screen="select">
+      <canvas class="rpsb-forest" aria-hidden="true"></canvas>
+      <div class="rpsb-select">
+        <h2 class="rpsb-heading">나의 마법사를 고르세요</h2>
+        <div class="rpsb-select__cards" data-ref="wizCards"></div>
+        <ul class="rpsb-rules">
+          <li>나와 상대 모두 <b>HP 20</b> · 이기면 상대 HP <b>-3</b></li>
+          <li><b>2라운드</b>마다 아이템 <b>1개</b> 획득 (최대 <b>5개</b>)</li>
+          <li>아이템은 한 턴에 <b>1개</b>만 사용 · 상대 마법사는 무작위</li>
+        </ul>
+        <button type="button" class="rpsb-btn rpsb-btn--small" data-action="title">← 뒤로</button>
+      </div>
+    </section>
+
+    <!-- ===== 3. 전투 화면 ===== -->
+    <section class="rpsb-screen rpsb-screen--battle" data-screen="battle">
+      <header class="rpsb-hud">
+        <div class="rpsb-panel rpsb-panel--player" data-panel="player"></div>
+        <div class="rpsb-round"><span>ROUND</span><b data-ref="round">1</b></div>
+        <div class="rpsb-panel rpsb-panel--enemy" data-panel="enemy"></div>
+      </header>
+
+      <div class="rpsb-stage" data-ref="stage">
+        <div class="rpsb-world" data-ref="world">
+          <canvas class="rpsb-forest" aria-hidden="true"></canvas>
+          <div class="rpsb-fireflies" aria-hidden="true"></div>
+          <div class="rpsb-fighter rpsb-fighter--player" data-fighter="player"></div>
+          <div class="rpsb-fighter rpsb-fighter--enemy" data-fighter="enemy"></div>
+          <div class="rpsb-fx" data-ref="fx"></div>
+        </div>
+        <div class="rpsb-banner" data-ref="banner"></div>
+      </div>
+
+      <footer class="rpsb-controls">
+        <p class="rpsb-message" data-ref="message" aria-live="polite"></p>
+        <div class="rpsb-controls__row">
+          <div class="rpsb-bag">
+            <span class="rpsb-bag__label">내 아이템 <b data-ref="bagCount">0</b>/5 <span class="rpsb-bag__next" data-ref="nextItem"></span></span>
+            <div class="rpsb-bag__slots" data-ref="slots"></div>
+          </div>
+          <div class="rpsb-hands">
+            <button type="button" class="rpsb-hand rpsb-hand--scissors" data-action="hand" data-hand="scissors">
+              <span class="rpsb-hand__icon">✌️</span><span class="rpsb-hand__label">가위</span>
+            </button>
+            <button type="button" class="rpsb-hand rpsb-hand--rock" data-action="hand" data-hand="rock">
+              <span class="rpsb-hand__icon">✊</span><span class="rpsb-hand__label">바위</span>
+            </button>
+            <button type="button" class="rpsb-hand rpsb-hand--paper" data-action="hand" data-hand="paper">
+              <span class="rpsb-hand__icon">🖐️</span><span class="rpsb-hand__label">보</span>
+            </button>
+          </div>
+        </div>
+      </footer>
+
+      <!-- ===== 4. 게임 종료 화면 ===== -->
+      <div class="rpsb-result" data-ref="result" hidden>
+        <div class="rpsb-result__box">
+          <h2 class="rpsb-result__title" data-ref="resultTitle">승리!</h2>
+          <p class="rpsb-result__sub" data-ref="resultSub"></p>
+          <dl class="rpsb-result__stats">
+            <div><dt>진행 라운드</dt><dd data-ref="resultRounds">0</dd></div>
+            <div><dt>남은 HP</dt><dd data-ref="resultHp">0</dd></div>
+          </dl>
+          <div class="rpsb-result__exp">
+            <div class="rpsb-result__exp-top">
+              <span>Lv.<b data-ref="resultLevel">1</b></span>
+              <span class="rpsb-result__gain" data-ref="resultGain">+0 EXP</span>
+            </div>
+            <div class="rpsb-exp"><div class="rpsb-exp__fill" data-ref="resultExpFill"></div></div>
+            <p class="rpsb-result__levelup" data-ref="resultLevelUp" hidden>LEVEL UP!</p>
+          </div>
+          <div class="rpsb-result__buttons">
+            <button type="button" class="rpsb-btn rpsb-btn--primary" data-action="retry">다시하기</button>
+            <button type="button" class="rpsb-btn" data-action="title">메인화면으로</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="rpsb-toast" data-ref="toast" role="status"></div>
+  </main>
+
+  <script src="./script.js"></script>
+</body>
+</html>

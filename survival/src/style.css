@@ -1,0 +1,19 @@
+/* 게임 화면을 브라우저 창 가운데에 두고, 남는 공간은 검게 채운다. */
+html,
+body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #07060d;
+}
+
+#game {
+  width: 100%;
+  height: 100%;
+}
+
+canvas {
+  display: block;
+  image-rendering: pixelated;
+}

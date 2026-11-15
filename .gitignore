@@ -1,0 +1,19 @@
+# 서인 폴더 전체 저장소의 제외 목록
+
+# 설치한 도구 (각 게임 폴더에서 npm install 하면 다시 생김)
+node_modules/
+
+# 빌드 임시 폴더 (npm run build / build:site 하면 다시 생김)
+# ※ my-game-site/games/ 안의 빌드 결과는 사이트에 필요하므로 제외하지 않는다
+survival/dist/
+survival/dist-site/
+survival/release/
+*.zip
+
+# Vercel 연결·인증 정보 (절대 GitHub에 올리지 않기)
+.vercel/
+.env*
+
+# 운영체제가 만드는 파일
+Thumbs.db
+.DS_Store

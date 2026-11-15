@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>게임 박스</title>
+  <meta name="description" content="웹 게임들을 한곳에 모아 두는 웹사이트" />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" />
+  <link rel="stylesheet" href="style.css" />
+  <script>
+    /* 화면이 그려지기 전에 저장된 다크 모드를 적용해서 깜빡임을 막아요. */
+    try {
+      if (localStorage.getItem('gameBox_theme') === 'dark') {
+        document.documentElement.dataset.theme = 'dark';
+      }
+    } catch (e) {}
+  </script>
+</head>
+<body>
+  <!-- 움직이는 숲 배경: 나뭇잎은 script.js가 만들어요 -->
+  <div class="gb-forest" aria-hidden="true">
+    <span class="gb-beam gb-beam--1"></span>
+    <span class="gb-beam gb-beam--2"></span>
+    <span class="gb-beam gb-beam--3"></span>
+    <svg class="gb-trees" viewBox="0 0 1600 300" preserveAspectRatio="xMidYMax slice">
+      <path class="gb-trees__far" d="M0 300V150a70 70 0 0 1 120-30a90 90 0 0 1 160-20a70 70 0 0 1 130 20a100 100 0 0 1 180-10a80 80 0 0 1 140 10a90 90 0 0 1 170 0a70 70 0 0 1 130-10a100 100 0 0 1 180 20a80 80 0 0 1 140-10a70 70 0 0 1 50 20V300Z" />
+      <path class="gb-trees__near" d="M0 300V230a60 60 0 0 1 110-20a80 80 0 0 1 150 0a60 60 0 0 1 110 10a90 90 0 0 1 170 0a60 60 0 0 1 120-10a80 80 0 0 1 150 10a60 60 0 0 1 110-10a90 90 0 0 1 170 10a70 70 0 0 1 130-10a80 80 0 0 1 150 10a70 70 0 0 1 130 0V300Z" />
+    </svg>
+  </div>
+
+  <!-- 네비게이션 바 -->
+  <header class="gb-header">
+    <button type="button" class="gb-toggle" id="gb-toggle" aria-label="메뉴 열기" aria-expanded="false" aria-controls="gb-menu">☰</button>
+    <a class="gb-brand" href="index.html">게임 박스</a>
+    <nav class="gb-menu" id="gb-menu" aria-label="메뉴">
+      <ul class="gb-menu__list" id="gb-menu-list">
+        <li><a class="gb-menu__link" href="index.html" aria-current="page">홈</a></li>
+      </ul>
+    </nav>
+    <button type="button" class="gb-theme" id="gb-theme" aria-pressed="false">다크 모드</button>
+  </header>
+
+  <main class="gb-main">
+    <section class="gb-hero">
+      <h1 class="gb-hero__title">게임 박스</h1>
+      <p class="gb-hero__intro">웹 게임들을 한곳에 모아 두는 웹사이트</p>
+    </section>
+
+    <section class="gb-list" aria-labelledby="gb-list-title">
+      <div class="gb-list__head">
+        <h2 class="gb-list__title" id="gb-list-title">게임 목록</h2>
+        <label class="gb-search">
+          <span class="gb-search__label">게임 검색</span>
+          <input class="gb-search__input" id="gb-search" type="search" placeholder="게임 이름이나 소개로 찾기" autocomplete="off" />
+        </label>
+      </div>
+      <div class="gb-cards" id="gb-cards"></div>
+      <p class="gb-empty" id="gb-empty" hidden>찾는 게임이 없어요.</p>
+    </section>
+  </main>
+
+  <script src="games.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
