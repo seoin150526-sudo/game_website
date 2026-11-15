@@ -45,8 +45,8 @@
 
 ## 2. 지금 컴퓨터에서 할 일 (git에 올리기)
 
-> ✅ **1~2번은 2026-11-15에 완료**: `survival/.git` 정리, `서인` 폴더 저장소 생성(`main` 브랜치), 첫 커밋.
-> **남은 것은 3~4번 (GitHub 저장소 만들고 push)** 뿐이다.
+> ✅ **2번 전체 완료 (2026-11-15)**: `survival/.git` 정리, `서인` 폴더 저장소 생성(`main` 브랜치), 첫 커밋, GitHub push.
+> GitHub 저장소: **https://github.com/seoin150526-sudo/game_website** (계정 `seoin150526-sudo`)
 
 > ⚠️ **먼저 꼭 할 것: `survival/.git` 폴더 정리** (완료됨, 기록용)
 > `survival` 폴더 안에 따로 만든 git 저장소(커밋 1개)가 있다. 이대로 `서인` 폴더에서 git을 시작하면,
@@ -87,7 +87,7 @@
    ```
 
    ```bash
-   git remote add origin https://github.com/계정이름/game-box.git
+   git remote add origin https://github.com/seoin150526-sudo/game_website.git
    ```
 
    ```bash
@@ -111,7 +111,7 @@
 ### 3-2. 코드 받기
 
 ```bash
-git clone https://github.com/계정이름/game-box.git 서인
+git clone https://github.com/seoin150526-sudo/game_website.git 서인
 ```
 
 ### 3-3. Survival 도구 설치 (`node_modules`는 git에 없으므로 필수)
