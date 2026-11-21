@@ -3,7 +3,7 @@
 다른 컴퓨터로 옮겨서 지금까지의 작업을 그대로 이어가기 위한 안내서.
 
 - 작성일: 2026-11-15 (2026-11-21 갱신)
-- 마지막 상태: Survival **v0.3.27** (Prototype · MVP · Alpha 완료, Polish 완료(P6 사운드는 넣지 않기로 함), 다음은 **Release (itch.io)**)
+- 마지막 상태: Survival **v1.0.0** (Prototype · MVP · Alpha · Polish 완료, Release 준비물 완료 → **itch.io 업로드와 브라우저 테스트는 사용자가 직접**: `survival/itch/README.md`)
 - 이 문서와 함께 볼 문서: [survival/GDD.md](survival/GDD.md) (확정 기획서), [survival/CHANGELOG.md](survival/CHANGELOG.md) (버전별 변경), [survival/POLISH.md](survival/POLISH.md) (다음 할 일)
 
 ---
@@ -29,6 +29,7 @@
 │  ├ src/                    ← 게임 코드
 │  ├ scripts/copy-to-site.mjs← 빌드 결과를 my-game-site/games/survival 로 복사
 │  ├ src/images/            ← 직접 만든 이미지 넣는 곳 (ASSETS.md 참고)
+│  ├ itch/                  ← itch.io 출시 준비물 (커버·스크린샷·페이지 문구·업로드 방법 README)
 │  ├ GDD.md, CHANGELOG.md, POLISH.md, ASSETS.md, README.md
 │  └ package.json            ← 버전 번호, 명령어
 │
@@ -136,8 +137,8 @@ npm install
 
 - 사이트 주소: **https://game-box-beta.vercel.app**
 - Vercel 프로젝트 이름: `game-box`
-- **지금 배포된 버전은 v0.2.8** (무기 1개 시절). 최신 v0.3.27은 아직 배포하지 않았다.
-- 게임 박스 폴더(`my-game-site/games/survival`)의 빌드는 **v0.3.27** (2026-11-21 `npm run build:site`). 배포만 하면 된다.
+- **지금 배포된 버전은 v0.2.8** (무기 1개 시절). 최신 v1.0.0은 아직 배포하지 않았다.
+- 게임 박스 폴더(`my-game-site/games/survival`)의 빌드는 **v1.0.0** (2026-11-21 `npm run build:site`). 배포만 하면 된다.
 - git에 올리거나 clone하는 것만으로는 사이트가 바뀌지 않는다.
 
 ### 새 컴퓨터에서 배포하는 방법 (둘 중 하나)
@@ -215,7 +216,7 @@ npx vercel --prod
 | MVP (체력, 경험치, 레벨업, 화면들) | ✅ 완료 | 0.2.x |
 | Alpha (무기 4종, 특수 몬스터, 마법진, 보스, 승리) | ✅ 완료 | 0.3.x |
 | Polish | ✅ 완료 (P6 사운드는 건너뜀) | 0.3.18~0.3.27 |
-| **Release (itch.io)** | ⏳ 다음 | — |
+| **Release (itch.io)** | 🔨 준비물 완료, 업로드·Chrome·Edge·Firefox 테스트는 직접 | 1.0.0 |
 
 ### 기획서에서 바뀐 주요 결정 (자세한 건 GDD.md 맨 아래 "결정 기록")
 - 주인공 이름 **루나 → 루미엔** (무기 이름 "루나 슬래셔"는 그대로)
@@ -246,10 +247,12 @@ npx vercel --prod
 | P7 ✅ v0.3.26 | 난이도 조정: 보스 에너지볼 4개 → 5개, 이후 직접 플레이로 "난이도 좋음" 확인 (2026-11-21) |
 | P8 ✅ v0.3.27 | 출시 준비: 개발용 정보·테스트 키는 빌드에서 자동으로 꺼짐, 성능(150마리 최악 7.9ms)·전체 흐름 점검 |
 
-### 7-3. Release
-- Chrome·Edge·Firefox 테스트, 커버 이미지(630×500), 스크린샷 3~5장
-- itch.io용 ZIP (최상위에 `index.html`, `survival`에서 `npm run build` → `dist/`)
-- itch.io 페이지 문구(소개·조작법·버전·라이선스), 업로드는 직접
+### 7-3. Release (2026-11-21 준비물 완료, v1.0.0)
+- ✅ 버전 1.0.0
+- ✅ itch.io용 ZIP: `survival`에서 `npm run release` → `survival/release/survival-v1.0.0.zip` (맨 위에 `index.html`, git에는 안 올라감)
+- ✅ 커버(630×500)·스크린샷 6장: `survival/itch/` (개발 서버 콘솔에서 `await __release.all()`로 다시 찍기, AI 이미지 넣은 뒤 다시 찍을 것)
+- ✅ 페이지 문구(한국어·영어)·업로드 설정·체크리스트: `survival/itch/README.md`
+- ⬜ **직접**: itch.io 업로드, Chrome·Edge·Firefox에서 한 판씩 테스트 (README 4장 체크리스트)
 
 ### 7-4. 정리할 것
 - 바깥 `rock-paper-scissors/`를 게임 박스 쪽 최신본과 맞추거나 정리

@@ -30,4 +30,8 @@ const game = new Phaser.Game({
 });
 
 // 브라우저 콘솔에서 상태를 확인할 수 있도록 노출 (개발 서버에서만)
-if (import.meta.env.DEV) window.__SURVIVAL__ = game;
+if (import.meta.env.DEV) {
+  window.__SURVIVAL__ = game;
+  // itch.io 스크린샷·커버 자동 촬영 (콘솔에서 await __release.all())
+  import('./tools/releaseCapture.js').then((m) => m.installReleaseCapture(game));
+}

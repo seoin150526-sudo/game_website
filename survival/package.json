@@ -1,6 +1,6 @@
 {
   "name": "survival",
-  "version": "0.3.27",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "description": "마법사 루미엔이 몬스터 무리 속에서 살아남는 2D 탑다운 생존 액션 게임",
@@ -8,7 +8,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "build:site": "vite build --mode site --outDir dist-site && node scripts/copy-to-site.mjs"
+    "build:site": "vite build --mode site --outDir dist-site && node scripts/copy-to-site.mjs",
+    "release": "vite build && node scripts/make-zip.mjs"
   },
   "dependencies": {
     "phaser": "^3.90.0"

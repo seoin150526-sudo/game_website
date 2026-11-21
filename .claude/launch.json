@@ -18,6 +18,12 @@
       "runtimeExecutable": "python",
       "runtimeArgs": ["-m", "http.server", "5189", "--directory", "my-game-site"],
       "port": 5189, "autoPort": false
+    },
+    {
+      "name": "itch-test",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "5191", "--directory", "survival/release/itch-test"],
+      "port": 5191, "autoPort": false
     }
   ]
 }

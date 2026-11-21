@@ -1,5 +1,17 @@
 # 변경 기록
 
+## v1.0.0 — 2026-11-21 (Release: itch.io 출시 준비)
+- 첫 정식 버전 1.0.0 (게임 내용은 v0.3.27과 같음)
+- itch.io용 ZIP 만들기: `npm run release` → `release/survival-v1.0.0.zip` (353 KB, 맨 위에 `index.html`)
+  - Windows에서는 Windows 기본 tar로 묶음 (Git Bash의 tar가 먼저 잡히는 문제 피함)
+  - ZIP을 풀어 실행 확인: 시작 화면 v1.0.0, 게임 시작, ESC 일시정지, 빠진 파일 없음, 개발용 기능 없음
+- 스크린샷 6장(1280×720)·커버(630×500) 자동 촬영 장치 (개발 서버 전용)
+  - 콘솔에서 `await __release.all()` → `itch/`에 저장 (`src/tools/releaseCapture.js`, 저장은 `vite.config.js`의 save-capture)
+  - 시작 화면 · 초반 · 몬스터 무리 · 레벨업 카드 · 보스전 · 승리 장면. AI 이미지를 넣은 뒤 다시 찍으면 됨
+  - 브라우저 창이 가려져 있어도 느려지지 않게 타이머 대신 시계를 직접 보며 진행
+- itch.io 페이지 문구(한국어·영어), 업로드 설정값, 출시 전 체크리스트: `itch/README.md`
+- 게임 박스(`my-game-site/games/survival`)도 v1.0.0으로 다시 빌드
+
 ## v0.3.27 — 2026-11-21 (Polish P8: 출시 준비 · Polish 완료)
 - 개발용 정보(왼쪽 위 글씨)와 테스트 키(K·T·L·M·B)가 **개발 서버(`npm run dev`)에서만** 켜짐
   - 빌드한 게임(`npm run build`, `npm run build:site` → 게임 박스·itch.io)에서는 자동으로 꺼지고, 테스트 키 코드도 빌드에서 빠짐

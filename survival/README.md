@@ -16,6 +16,7 @@
 | `npm run dev` | 개발용 서버 실행 → http://localhost:5190 |
 | `npm run build` | itch.io용 빌드 → `dist/` |
 | `npm run build:site` | 게임 박스용 빌드 → `../my-game-site/games/survival/` 에 자동 복사 |
+| `npm run release` | itch.io용 빌드 + ZIP → `release/survival-v<버전>.zip` (업로드 방법은 [itch/README.md](itch/README.md)) |
 
 ## 게임 박스 연결
 
