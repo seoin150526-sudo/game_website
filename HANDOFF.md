@@ -3,7 +3,7 @@
 다른 컴퓨터로 옮겨서 지금까지의 작업을 그대로 이어가기 위한 안내서.
 
 - 작성일: 2026-11-15 (2026-11-21 갱신)
-- 마지막 상태: Survival **v0.3.24** (Prototype · MVP · Alpha 완료, Polish P1~P4 완료, 다음은 **P5 이미지 에셋**)
+- 마지막 상태: Survival **v0.3.25** (Prototype · MVP · Alpha 완료, Polish P1~P5 완료, 다음은 **P6 사운드**)
 - 이 문서와 함께 볼 문서: [survival/GDD.md](survival/GDD.md) (확정 기획서), [survival/CHANGELOG.md](survival/CHANGELOG.md) (버전별 변경), [survival/POLISH.md](survival/POLISH.md) (다음 할 일)
 
 ---
@@ -28,7 +28,8 @@
 ├ survival/                  ★ Survival 원본 코드 (Phaser 3 + Vite)
 │  ├ src/                    ← 게임 코드
 │  ├ scripts/copy-to-site.mjs← 빌드 결과를 my-game-site/games/survival 로 복사
-│  ├ GDD.md, CHANGELOG.md, POLISH.md, README.md
+│  ├ src/images/            ← 직접 만든 이미지 넣는 곳 (ASSETS.md 참고)
+│  ├ GDD.md, CHANGELOG.md, POLISH.md, ASSETS.md, README.md
 │  └ package.json            ← 버전 번호, 명령어
 │
 └ rock-paper-scissors/       ← 가위바위보 옛 원본
@@ -135,7 +136,7 @@ npm install
 
 - 사이트 주소: **https://game-box-beta.vercel.app**
 - Vercel 프로젝트 이름: `game-box`
-- **지금 배포된 버전은 v0.2.8** (무기 1개 시절). 최신 v0.3.24는 아직 배포하지 않았다.
+- **지금 배포된 버전은 v0.2.8** (무기 1개 시절). 최신 v0.3.25는 아직 배포하지 않았다.
 - 게임 박스 폴더(`my-game-site/games/survival`)에 들어 있는 빌드도 아직 **v0.3.17**이다. 배포 전에 `survival` 폴더에서 `npm run build:site`를 먼저 해야 한다.
 - git에 올리거나 clone하는 것만으로는 사이트가 바뀌지 않는다.
 
@@ -213,7 +214,7 @@ npx vercel --prod
 | Prototype (이동, 맵, 몬스터, 기본 공격) | ✅ 완료 | 0.1.x |
 | MVP (체력, 경험치, 레벨업, 화면들) | ✅ 완료 | 0.2.x |
 | Alpha (무기 4종, 특수 몬스터, 마법진, 보스, 승리) | ✅ 완료 | 0.3.x |
-| **Polish** | 🔨 진행 중 (P1~P4 완료, 다음은 P5) | 0.3.18~ |
+| **Polish** | 🔨 진행 중 (P1~P5 완료, 다음은 P6) | 0.3.18~ |
 | Release (itch.io) | ⏳ | — |
 
 ### 기획서에서 바뀐 주요 결정 (자세한 건 GDD.md 맨 아래 "결정 기록")
@@ -222,7 +223,7 @@ npx vercel --prod
 - 수호자 수리검 1.5배 크기, 썬더볼트 감전 6초
 - 최대 체력 카드 회복량 40, 슬라임 체력 40, 도마뱀 체력 200 (점 눈, 테두리 없는 둥근 모습)
 - 보스: 체력 4500, 에너지볼 4개씩, 특수 공격은 경고 → 돌진(초당 1000px) → 360도 검기 18개
-- 그래픽: 사용자가 AI로 이미지를 직접 만들 예정. 지금은 `survival/src/gfx/placeholders.js`의 코드 그림(임시)
+- 그래픽: 사용자가 AI로 이미지를 직접 만들 예정. 지금은 `survival/src/gfx/placeholders.js`의 코드 그림(임시). 만든 이미지는 `survival/src/images/`에 넣으면 자동 교체 (목록·프롬프트: `survival/ASSETS.md`)
 
 ---
 
@@ -231,7 +232,7 @@ npx vercel --prod
 ### 7-1. 먼저 정해야 할 것 (질문 3개, 답을 아직 못 받음)
 1. **사운드**: 코드로 레트로 효과음 만들기 / 무료 음원(CC0) / 사운드 없음
 2. **추가 기능**: 피해 숫자(v0.3.22), 보석 자석(v0.3.23), 공격력·쿨타임 카드(v0.3.24) 완료. 남은 후보: 자석 범위·방어력 카드, 회복 물약
-3. **이미지 에셋 목록과 AI 프롬프트**: 지금 먼저 받기 / Polish 순서(P5)대로
+3. **이미지 에셋 목록과 AI 프롬프트**: v0.3.25에서 완료 (survival/ASSETS.md)
 
 ### 7-2. Polish 순서 (자세한 평가는 survival/POLISH.md)
 | 순서 | 작업 |
@@ -240,8 +241,8 @@ npx vercel --prod
 | P2 ✅ v0.3.21 | 몬스터 애니메이션 + 쓰러지는 연출 |
 | P3 ✅ v0.3.22 | 타격감: 명중 불꽃, 피해 숫자 |
 | P4 ✅ v0.3.23~24 | 성장: 보석 자석, 패시브 카드(공격력 +50%, 쿨타임 -10%) |
-| **P5 ← 다음** | 이미지 에셋 목록·AI 프롬프트 + 이미지 교체 구조 |
-| P6 | 사운드 |
+| P5 ✅ v0.3.25 | 이미지 에셋 목록·AI 프롬프트(survival/ASSETS.md) + 이미지 교체 구조 |
+| **P6 ← 다음** | 사운드 (방식부터 정하기: 7-1의 1번) |
 | P7 | 난이도 조정 (직접 플레이 피드백 필요) |
 | P8 | 출시 준비: 개발용 정보·테스트 키 끄기, 성능·버그 점검 |
 

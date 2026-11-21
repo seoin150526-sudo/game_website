@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { VERSION, IS_SITE_BUILD, SITE_HOME_URL, GAME_WIDTH, GAME_HEIGHT, COLORS, FONT_FAMILY } from '../config.js';
 import { createPlaceholderTextures, TEX } from '../gfx/placeholders.js';
+import { createTextureFromImage, preloadImageAssets } from '../gfx/imageAssets.js';
 import Button from '../ui/Button.js';
 import { Settings } from '../systems/Settings.js';
 import { isFullscreen, toggleFullscreen, onFullscreenChange } from '../systems/Fullscreen.js';
@@ -13,8 +14,13 @@ export default class MenuScene extends Phaser.Scene {
     super('Menu');
   }
 
+  // 직접 만든 이미지(src/images)가 있으면 먼저 불러온다. (Polish P5)
+  preload() {
+    preloadImageAssets(this);
+  }
+
   create() {
-    createPlaceholderTextures(this);
+    createPlaceholderTextures(this, createTextureFromImage);
     this.drawForest();
     this.drawLogo();
 

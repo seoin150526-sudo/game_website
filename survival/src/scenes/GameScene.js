@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { GAME_WIDTH, GAME_HEIGHT, FONT_FAMILY, SHOW_DEBUG_INFO, PLAYER, DEPTH, TIMELINE, BOSS, ENEMY_DEATH, HIT_SPARK, DAMAGE_NUMBERS } from '../config.js';
 import { createPlaceholderTextures, TEX } from '../gfx/placeholders.js';
+import { createTextureFromImage } from '../gfx/imageAssets.js';
 import Controls from '../systems/Controls.js';
 import MapManager from '../systems/MapManager.js';
 import EnemySpawner from '../systems/EnemySpawner.js';
@@ -23,7 +24,7 @@ export default class GameScene extends Phaser.Scene {
   }
 
   create() {
-    createPlaceholderTextures(this);
+    createPlaceholderTextures(this, createTextureFromImage);
 
     // 바닥: 화면에 고정된 타일 그림을 카메라 위치만큼 밀어서 끝없이 이어지는 것처럼 보이게 한다.
     this.ground = this.add

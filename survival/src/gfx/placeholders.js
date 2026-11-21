@@ -148,12 +148,16 @@ function drawScaled(g, draw, ax, ay, sx, sy) {
   return draw(g);
 }
 
-export function createPlaceholderTextures(scene) {
+// replaceWithImage(scene, key, w, h): 직접 만든 이미지가 있으면 그걸로 텍스처를 만들고 true (imageAssets.js)
+// 크기는 임시 그림과 같게 맞춰서, 충돌 판정과 위치가 바뀌지 않게 한다.
+export function createPlaceholderTextures(scene, replaceWithImage) {
   Object.entries(DRAWERS).forEach(([key, draw]) => {
     if (scene.textures.exists(key)) return;
     const g = scene.make.graphics({ add: false });
     const size = draw(g);
-    g.generateTexture(key, size.w, size.h);
+    if (!(replaceWithImage && replaceWithImage(scene, key, size.w, size.h))) {
+      g.generateTexture(key, size.w, size.h);
+    }
     g.destroy();
   });
 }
