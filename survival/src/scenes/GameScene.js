@@ -528,7 +528,7 @@ export default class GameScene extends Phaser.Scene {
     if (this.bossController) this.bossController.update(delta);
     this.weapons.update(delta);
     this.fireStorm.update(delta);
-    this.gems.update(time);
+    this.gems.update(time, delta);
     // 발 위치 기준으로 나무·묘비와 앞뒤 순서를 정한다. (나무 아래쪽에 있으면 나무 앞에 보임)
     this.player.setDepth(this.player.y + PLAYER.feetOffset);
     this.map.update(this.cameras.main);
