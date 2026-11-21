@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { PLAYER, PLAYER_ANIM, DEPTH } from '../config.js';
+import { PLAYER, PLAYER_ANIM, DEPTH, UPGRADES } from '../config.js';
 import { TEX } from '../gfx/placeholders.js';
 
 const HP_BAR = { width: 30, height: 4, offsetY: 21 };
@@ -13,6 +13,8 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
 
     this.speed = PLAYER.speed;
     this.speedLevel = 0; // 이동 속도 강화를 받은 횟수
+    this.attackLevel = 0; // 공격력 카드를 받은 횟수
+    this.cooldownLevel = 0; // 쿨타임 감소 카드를 받은 횟수
     this.maxHp = PLAYER.maxHp;
     this.hp = PLAYER.maxHp;
     this.defense = PLAYER.defense;
@@ -61,6 +63,16 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
   playAttack() {
     if (this.isDead) return;
     this.swingLeft = PLAYER_ANIM.swingTime;
+  }
+
+  // 공격력 카드 배율: 받은 횟수만큼 +50%씩 (1, 1.5, 2, 2.5)
+  get powerMultiplier() {
+    return 1 + (UPGRADES.attack.percent / 100) * this.attackLevel;
+  }
+
+  // 무기 쿨타임 배율: 받은 횟수만큼 -10%씩 (1, 0.9, ... 0.5)
+  get cooldownMultiplier() {
+    return 1 - (UPGRADES.cooldown.percent / 100) * this.cooldownLevel;
   }
 
   get isInvulnerable() {

@@ -86,7 +86,9 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
       this.blockHit();
       return false;
     }
-    const dealt = amount * (this.stats.damageTaken ?? 1);
+    // 루미엔의 공격력 카드 배율을 곱한다 (몬스터가 받는 피해는 모두 루미엔의 공격이다)
+    const attack = this.scene.player?.powerMultiplier ?? 1;
+    const dealt = amount * attack * (this.stats.damageTaken ?? 1);
     this.hp -= dealt;
     if (this.scene.onEnemyDamaged) this.scene.onEnemyDamaged(this, dealt, kind);
     // 맞으면 짧게 하얗게 깜빡인다.

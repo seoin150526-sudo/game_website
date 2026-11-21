@@ -59,7 +59,7 @@ export default class ThunderWeapon extends Weapon {
     if (targets.length === 0) return; // 화면에 몬스터가 없으면 나타날 때까지 기다린다
     this.player.playAttack();
     targets.forEach((enemy) => this.strike(enemy));
-    this.cooldownLeft = this.def.cooldown;
+    this.cooldownLeft = this.def.cooldown * this.player.cooldownMultiplier;
   }
 
   // 화면 안에 보이는 몬스터 중에서 서로 다른 몬스터를 무작위로 count마리

@@ -27,7 +27,7 @@ export default class SlasherWeapon extends Weapon {
     this.cooldownLeft = Math.max(0, this.cooldownLeft - delta);
     if (this.cooldownLeft > 0 || this.player.isDead) return;
     this.swing();
-    this.cooldownLeft = this.def.cooldown;
+    this.cooldownLeft = this.def.cooldown * this.player.cooldownMultiplier;
   }
 
   swing() {

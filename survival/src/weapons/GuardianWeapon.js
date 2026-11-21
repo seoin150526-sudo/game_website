@@ -54,7 +54,7 @@ export default class GuardianWeapon extends Weapon {
   }
 
   activate() {
-    this.cycleLeft = this.def.cycle;
+    this.cycleLeft = this.def.cycle * this.player.cooldownMultiplier; // 쿨타임 감소 카드만큼 짧아짐
     this.activeLeft = this.def.duration;
     this.createBlades();
   }

@@ -55,7 +55,7 @@ export default class FireballWeapon extends Weapon {
     if (targets.length === 0) return;
 
     this.fireAt(targets);
-    this.cooldownLeft = this.def.cooldown;
+    this.cooldownLeft = this.def.cooldown * this.player.cooldownMultiplier;
   }
 
   // 사거리 안의 몬스터를 가까운 순서로 count마리까지

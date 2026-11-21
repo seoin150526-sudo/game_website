@@ -25,6 +25,8 @@ export const TEX = {
   iconHeart: 'icon-heart',
   iconBoots: 'icon-boots',
   iconPotion: 'icon-potion',
+  iconPower: 'icon-power',
+  iconHourglass: 'icon-hourglass',
   iconFlame: 'icon-flame',
   fog: 'fog',
   fireballPurple: 'fireball-purple',
@@ -77,6 +79,8 @@ const DRAWERS = {
   [TEX.iconHeart]: drawIconHeart,
   [TEX.iconBoots]: drawIconBoots,
   [TEX.iconPotion]: drawIconPotion,
+  [TEX.iconPower]: drawIconPower,
+  [TEX.iconHourglass]: drawIconHourglass,
   [TEX.iconFlame]: drawIconFlame,
   [TEX.fog]: drawFog,
   [TEX.fireballPurple]: (g) => drawFireballColored(g, PURPLE_FIRE),
@@ -393,6 +397,49 @@ function drawIconPotion(g) {
     '...WWWWWW...',
   ];
   drawPixelRows(g, rows, 6, 6, { C: 0x7a5130, W: 0xc9c3ff, G: 0x3fbf6a, L: 0xb8f5c9 });
+  return { w: 24, h: 24 };
+}
+
+// 공격력 증가: 위로 솟는 붉은 화살표 (패시브 카드)
+function drawIconPower(g) {
+  const rows = [
+    '......WW......',
+    '.....WRRO.....',
+    '....WRRRRO....',
+    '...WRRRRRRO...',
+    '..WRRRRRRRRO..',
+    '.WRRRRRRRRRRO.',
+    'DDDDRRRRRRDDDD',
+    '....WRRRRO....',
+    '....WRRRRO....',
+    '....WRRRRO....',
+    '....WRRRRO....',
+    '....WRRRRO....',
+    '....DDDDDD....',
+  ];
+  g.fillStyle(0xff5a2a, 0.22).fillCircle(12, 12, 11); // 붉은 빛무리
+  drawPixelRows(g, rows, 5, 5, { W: 0xffd0b0, R: 0xe0393e, O: 0xff8a3a, D: 0x7a1418 });
+  return { w: 24, h: 24 };
+}
+
+// 쿨타임 감소: 금색 테두리 모래시계 (패시브 카드)
+function drawIconHourglass(g) {
+  const rows = [
+    'GGGGGGGGGG',
+    '.WSSSSSSW.',
+    '.W.SSSS.W.',
+    '..W.SS.W..',
+    '...W..W...',
+    '....WW....',
+    '...WSSW...',
+    '..W.SS.W..',
+    '.W.SSSS.W.',
+    '.WSSSSSSW.',
+    'GGGGGGGGGG',
+  ];
+  drawPixelRows(g, rows, 7, 6, { G: 0xffd75e, W: 0xbfe6ff, S: 0x5ab4ff }, 0x1d2550);
+  // 빠르게 도는 느낌의 선
+  g.fillStyle(0x9fd8ff, 0.8).fillRect(2, 9, 3, 1).fillRect(1, 12, 4, 1).fillRect(2, 15, 3, 1);
   return { w: 24, h: 24 };
 }
 

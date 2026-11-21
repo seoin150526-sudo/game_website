@@ -40,7 +40,46 @@ export const UPGRADE_LIST = [
       player.speed = speedAt(player.speedLevel);
     },
   },
+  // 패시브 카드: 공격력 증가 (최대 횟수를 다 받으면 카드에서 빠진다)
+  {
+    id: 'attack',
+    icon: TEX.iconPower,
+    name: '공격력 증가',
+    describe: ({ player }) => [
+      `공격력 +${UPGRADES.attack.percent}%`,
+      '모든 무기·화염 폭풍',
+      `피해 ×${percentText(player.powerMultiplier)} → ×${percentText(
+        player.powerMultiplier + UPGRADES.attack.percent / 100,
+      )} (${player.attackLevel + 1}/${UPGRADES.attack.maxLevel})`,
+    ],
+    canOffer: ({ player }) => player.attackLevel < UPGRADES.attack.maxLevel,
+    apply: ({ player }) => {
+      player.attackLevel += 1;
+    },
+  },
+  // 패시브 카드: 쿨타임 감소 (무기 4종, 화염 폭풍은 제외)
+  {
+    id: 'cooldown',
+    icon: TEX.iconHourglass,
+    name: '쿨타임 감소',
+    describe: ({ player }) => [
+      `무기 쿨타임 -${UPGRADES.cooldown.percent}%`,
+      '화염 폭풍은 제외',
+      `쿨타임 -${Math.round((1 - player.cooldownMultiplier) * 100)}% → -${Math.round(
+        (1 - player.cooldownMultiplier) * 100 + UPGRADES.cooldown.percent,
+      )}% (${player.cooldownLevel + 1}/${UPGRADES.cooldown.maxLevel})`,
+    ],
+    canOffer: ({ player }) => player.cooldownLevel < UPGRADES.cooldown.maxLevel,
+    apply: ({ player }) => {
+      player.cooldownLevel += 1;
+    },
+  },
 ];
+
+// 1.5 → "1.5", 2 → "2.0" 처럼 소수 한 자리로
+function percentText(multiplier) {
+  return multiplier.toFixed(1);
+}
 
 // 고를 수 있는 카드가 3장보다 적을 때만 채워 넣는 카드
 export const FALLBACK_UPGRADE = {
