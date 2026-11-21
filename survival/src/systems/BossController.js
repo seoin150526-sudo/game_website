@@ -89,7 +89,7 @@ export default class BossController {
     }
   }
 
-  // 에너지볼 4개를 루미엔 쪽으로 부채꼴로 한꺼번에
+  // 에너지볼 여러 개(config의 count, 지금 5개)를 루미엔 쪽으로 부채꼴로 한꺼번에. 가운데 공이 루미엔을 정확히 노린다
   fireEnergyBalls() {
     const b = BOSS.energyBall;
     const { x, y } = this.staffTip();
