@@ -57,6 +57,7 @@ export default class ThunderWeapon extends Weapon {
 
     const targets = this.pickTargets(this.levelStats.bolts);
     if (targets.length === 0) return; // 화면에 몬스터가 없으면 나타날 때까지 기다린다
+    this.player.playAttack();
     targets.forEach((enemy) => this.strike(enemy));
     this.cooldownLeft = this.def.cooldown;
   }

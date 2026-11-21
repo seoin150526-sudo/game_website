@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { PLAYER, DEPTH } from '../config.js';
+import { PLAYER, PLAYER_ANIM, DEPTH } from '../config.js';
 import { TEX } from '../gfx/placeholders.js';
 
 const HP_BAR = { width: 30, height: 4, offsetY: 21 };
@@ -38,6 +38,29 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
     scene.events.on('postupdate', this.updateHpBar, this);
     this.once('destroy', () => scene.events.off('postupdate', this.updateHpBar, this));
     this.updateHpBar();
+
+    // 화면에 보이는 루미엔: 몸과 지팡이를 따로 움직인다. (이 스프라이트는 충돌 판정만 맡고 숨긴다)
+    // 깜빡임·투명도·회전·좌우 반전은 이 스프라이트에 그대로 주면, 매 프레임 보이는 그림에 옮겨 준다.
+    this.bodyImage = scene.add.image(0, 0, TEX.playerBody);
+    this.staffImage = scene.add
+      .image(PLAYER_ANIM.staffX, PLAYER_ANIM.staffY, TEX.playerStaff)
+      .setOrigin(0.5, PLAYER_ANIM.staffGrip);
+    this.visual = scene.add.container(x, y, [this.bodyImage, this.staffImage]);
+    this.setVisible(false);
+    this.animTime = 0; // 걷기·대기 흔들림에 쓰는 시계
+    this.swingLeft = 0; // 남은 지팡이 휘두르기 시간
+    scene.events.on('postupdate', this.updateVisual, this);
+    this.once('destroy', () => {
+      scene.events.off('postupdate', this.updateVisual, this);
+      if (this.visual.scene) this.visual.destroy();
+    });
+    this.updateVisual();
+  }
+
+  // 무기를 쓸 때 부른다: 보는 쪽으로 지팡이를 휘두른다.
+  playAttack() {
+    if (this.isDead) return;
+    this.swingLeft = PLAYER_ANIM.swingTime;
   }
 
   get isInvulnerable() {
@@ -96,6 +119,8 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
 
   preUpdate(time, delta) {
     super.preUpdate(time, delta);
+    this.animTime += delta;
+    if (this.swingLeft > 0) this.swingLeft = Math.max(0, this.swingLeft - delta);
     if (this.knockLeft > 0) this.knockLeft -= delta;
 
     if (this.flashLeft > 0) {
@@ -108,6 +133,45 @@ export default class Player extends Phaser.Physics.Arcade.Sprite {
       this.invulnLeft -= delta;
       this.setAlpha(this.invulnLeft > 0 && Math.floor(this.invulnLeft / 100) % 2 === 0 ? 0.45 : 1);
     }
+  }
+
+  // 보이는 그림을 충돌 스프라이트 위치에 맞추고, 대기·걷기·공격 움직임을 더한다.
+  updateVisual() {
+    const anim = PLAYER_ANIM;
+    let offsetY = 0;
+    let tilt = 0;
+    if (!this.isDead) {
+      const walking = this.knockLeft <= 0 && this.body.velocity.lengthSq() > 1;
+      if (walking) {
+        // 걸음마다 통통 뜨고, 왼발·오른발에 맞춰 좌우로 살짝 기운다.
+        const phase = (this.animTime / anim.walkPeriod) * Math.PI * 2;
+        offsetY = -Math.abs(Math.sin(phase)) * anim.walkHop;
+        tilt = Math.sin(phase) * anim.walkTilt;
+      } else {
+        // 가만히 있으면 숨 쉬듯 천천히 위아래로 흔들린다.
+        offsetY = Math.sin((this.animTime / anim.idlePeriod) * Math.PI * 2) * anim.idleAmount;
+      }
+    }
+
+    // 지팡이: 앞으로 휘둘렀다가 제자리로 (0 → 최대 각도 → 0)
+    const progress = this.swingLeft > 0 ? 1 - this.swingLeft / anim.swingTime : 0;
+    this.staffImage.setAngle(Math.sin(progress * Math.PI) * anim.swingAngle);
+
+    this.visual
+      .setPosition(this.x, this.y + offsetY)
+      .setScale(this.flipX ? -1 : 1, 1)
+      .setAngle(this.angle + tilt)
+      .setAlpha(this.alpha)
+      .setDepth(this.depth);
+
+    [this.bodyImage, this.staffImage].forEach((image) => {
+      if (this.isTinted) {
+        image.setTint(this.tintTopLeft);
+        image.tintFill = this.tintFill;
+      } else {
+        image.clearTint();
+      }
+    });
   }
 
   updateHpBar() {

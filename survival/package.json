@@ -1,6 +1,6 @@
 {
   "name": "survival",
-  "version": "0.3.17",
+  "version": "0.3.22",
   "private": true,
   "type": "module",
   "description": "마법사 루미엔이 몬스터 무리 속에서 살아남는 2D 탑다운 생존 액션 게임",

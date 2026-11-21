@@ -4,6 +4,8 @@ import { createRandom } from '../utils/random.js';
 
 export const TEX = {
   player: 'lumien',
+  playerBody: 'lumien-body',
+  playerStaff: 'lumien-staff',
   ground: 'ground',
   tree: 'tree',
   rock: 'rock',
@@ -13,7 +15,10 @@ export const TEX = {
   ruin: 'ruin',
   mushroom: 'mushroom',
   slime: 'slime',
+  slimeSquash: 'slime-squash',
+  slimeStretch: 'slime-stretch',
   bat: 'bat',
+  batDown: 'bat-down',
   fireball: 'fireball',
   spark: 'spark',
   gem: 'gem',
@@ -38,15 +43,21 @@ export const TEX = {
   iconThunder: 'icon-thunder',
   iconThunderBlue: 'icon-thunder-blue',
   lizard: 'lizard',
+  lizardStep: 'lizard-step',
   knight: 'knight',
+  knightStep: 'knight-step',
   knightBroken: 'knight-broken',
+  knightBrokenStep: 'knight-broken-step',
   boss: 'boss',
+  bossBreathe: 'boss-breathe',
   energyBall: 'energy-ball',
   bossWave: 'boss-wave',
 };
 
 const DRAWERS = {
   [TEX.player]: drawPlayer,
+  [TEX.playerBody]: drawPlayerBody,
+  [TEX.playerStaff]: (g) => drawPlayerStaff(g),
   [TEX.ground]: drawGround,
   [TEX.tree]: drawTree,
   [TEX.rock]: drawRock,
@@ -56,7 +67,10 @@ const DRAWERS = {
   [TEX.ruin]: drawRuin,
   [TEX.mushroom]: drawMushroom,
   [TEX.slime]: drawSlime,
+  [TEX.slimeSquash]: (g) => drawScaled(g, drawSlime, 12, 18, 1.15, 0.85),
+  [TEX.slimeStretch]: (g) => drawScaled(g, drawSlime, 12, 18, 0.9, 1.12),
   [TEX.bat]: drawBat,
+  [TEX.batDown]: (g) => drawBat(g, true),
   [TEX.fireball]: drawFireball,
   [TEX.spark]: drawSpark,
   [TEX.gem]: drawGem,
@@ -81,9 +95,13 @@ const DRAWERS = {
   [TEX.iconThunder]: (g) => drawIconBolt(g, YELLOW_BOLT),
   [TEX.iconThunderBlue]: (g) => drawIconBolt(g, BLUE_BOLT),
   [TEX.lizard]: drawLizard,
+  [TEX.lizardStep]: (g) => drawLizard(g, true),
   [TEX.knight]: (g) => drawKnight(g, true),
+  [TEX.knightStep]: (g) => drawKnight(g, true, true),
   [TEX.knightBroken]: (g) => drawKnight(g, false),
+  [TEX.knightBrokenStep]: (g) => drawKnight(g, false, true),
   [TEX.boss]: drawBoss,
+  [TEX.bossBreathe]: (g) => drawScaled(g, drawBoss, 48, 90, 1.03, 0.97),
   [TEX.energyBall]: drawEnergyBall,
   [TEX.bossWave]: (g) => drawWave(g, RED_BLADE),
 };
@@ -107,6 +125,25 @@ const PURPLE_BLADE = [0xf0e4ff, 0xb07cff, 0x6a33ad];
 const BLUE_FIRE = [0x5ab4ff, 0x3f8cff, 0x9fd8ff, 0xffffff];
 const PURPLE_FIRE = [0xb07cff, 0x7b3fc4, 0xd6b8ff, 0xffffff];
 
+// 몬스터 움직임 애니메이션 (Polish P2): 기본 그림 → 차례로 바꿔 보여줄 그림들.
+// 그림 크기가 모두 같아서 충돌 판정에는 영향이 없다. 시간 간격은 config.js의 ENEMY_ANIM.
+export const ANIM_FRAMES = {
+  [TEX.slime]: [TEX.slime, TEX.slimeSquash, TEX.slime, TEX.slimeStretch], // 통통 튀기
+  [TEX.bat]: [TEX.bat, TEX.batDown], // 날갯짓
+  [TEX.lizard]: [TEX.lizard, TEX.lizardStep], // 다리 번갈아 들기
+  [TEX.knight]: [TEX.knight, TEX.knightStep],
+  [TEX.knightBroken]: [TEX.knightBroken, TEX.knightBrokenStep],
+  [TEX.boss]: [TEX.boss, TEX.bossBreathe], // 숨쉬기
+};
+
+// 다른 그림을 (ax, ay)를 기준으로 가로 sx배, 세로 sy배로 늘리거나 줄여서 그린다. (발밑 기준으로 납작/길쭉)
+function drawScaled(g, draw, ax, ay, sx, sy) {
+  g.translateCanvas(ax, ay);
+  g.scaleCanvas(sx, sy);
+  g.translateCanvas(-ax, -ay);
+  return draw(g);
+}
+
 export function createPlaceholderTextures(scene) {
   Object.entries(DRAWERS).forEach(([key, draw]) => {
     if (scene.textures.exists(key)) return;
@@ -121,7 +158,15 @@ export function createPlaceholderTextures(scene) {
 const px = (g, color, x, y, w, h, alpha = 1) => g.fillStyle(color, alpha).fillRect(x, y, w, h);
 
 // 루미엔: 파란 후드 로브, 검은 머리, 빛나는 지팡이 (오른쪽을 보는 모습, 32×32)
+// 충돌 판정용 기본 그림. 화면에는 몸(lumien-body)과 지팡이(lumien-staff)를 따로 그려서 움직인다.
 function drawPlayer(g) {
+  drawPlayerBody(g);
+  drawPlayerStaff(g, 25, 4);
+  return { w: 32, h: 32 };
+}
+
+// 루미엔 몸 (지팡이 없음, 32×32)
+function drawPlayerBody(g) {
   px(g, 0x2f6fd6, 9, 4, 14, 12); // 후드
   px(g, 0x2f6fd6, 11, 2, 10, 3);
   px(g, 0x2f6fd6, 8, 14, 16, 14); // 로브
@@ -131,10 +176,15 @@ function drawPlayer(g) {
   px(g, 0x151320, 11, 7, 10, 3); // 앞머리
   px(g, 0x151320, 13, 11, 2, 2); // 눈
   px(g, 0x151320, 18, 11, 2, 2);
-  px(g, 0x7a5130, 26, 9, 2, 21); // 지팡이
-  px(g, 0x9fd8ff, 25, 4, 4, 5); // 지팡이 보석
-  px(g, 0xffffff, 26, 5, 2, 2);
   return { w: 32, h: 32 };
+}
+
+// 루미엔 지팡이 (4×26). (x, y)는 그림 왼쪽 위
+function drawPlayerStaff(g, x = 0, y = 0) {
+  px(g, 0x7a5130, x + 1, y + 5, 2, 21); // 막대
+  px(g, 0x9fd8ff, x, y, 4, 5); // 보석
+  px(g, 0xffffff, x + 1, y + 1, 2, 2);
+  return { w: 4, h: 26 };
 }
 
 // 바닥: 어두운 보라·녹색 풀밭. 128px 타일을 반복해서 깐다.
@@ -367,9 +417,24 @@ function drawPixelRows(g, rows, left, top, palette, outline) {
 
 // 어둠의 박쥐 (30×22): 검은 날개, 붉은 눈
 // 몸은 검지만 연보라 테두리와 빛나는 붉은 눈으로 어두운 바닥에서도 보이게 했다.
-function drawBat(g) {
+function drawBat(g, wingsDown = false) {
   g.fillStyle(0x000000, 0.25).fillEllipse(15, 20, 14, 3); // 그림자 (공중에 떠 있어서 작게)
-  const rows = [
+  // 날개를 내린 모습 (날갯짓 두 번째 그림). 몸과 눈 위치는 같다.
+  const downRows = [
+    '............................',
+    '............................',
+    '..........XX....XX..........',
+    '..........XXXXXXXX..........',
+    '.........XXXXXXXXXX.........',
+    '.....XXXXXXRXXXXRXXXXXX.....',
+    '..XXXWWXXXXXXXXXXXXXXWWXXX..',
+    '.XWWWWWWXXXXXXXXXXXXWWWWWWX.',
+    'XWWWWWWX.XXXXXXXXXX.XWWWWWWX',
+    'XWWWWX...XXXXXXXXXX...XWWWWX',
+    'XWWX......XXXXXXXX......XWWX',
+    'XX.........X....X.........XX',
+  ];
+  const upRows = [
     'X..........................X',
     'XX........................XX',
     'XWX.......XX....XX.......XWX',
@@ -383,6 +448,7 @@ function drawBat(g) {
     '..........XXXXXXXX..........',
     '...........X....X...........',
   ];
+  const rows = wingsDown ? downRows : upRows;
   drawPixelRows(g, rows, 1, 4, { X: 0x120f1f, W: 0x3d3166, R: 0xff4d4d }, 0x8a7cc0);
   // 붉은 눈 주변의 은은한 빛
   g.fillStyle(0xff3b3b, 0.35).fillCircle(13, 9.5, 2).fillCircle(18, 9.5, 2);
@@ -520,7 +586,7 @@ function drawIconBolt(g, [light, bolt, edge]) {
 // 어둠의 도마뱀 (34×28, 오른쪽을 봄): 검은 몸과 날개. 동글동글한 몸, 큰 머리, 점 눈의 귀여운 모습
 // (2026-11-14: 길쭉한 모습 → 둥글고 귀여운 모습 → 점 눈, 초록 테두리 제거)
 // 테두리가 없어도 어두운 바닥과 구분되도록 몸 색을 아주 조금 밝은 검보라로 했다.
-function drawLizard(g) {
+function drawLizard(g, step = false) {
   const body = 0x2a2540;
   const shade = 0x1d1a2a;
   const belly = 0x3e3758;
@@ -532,7 +598,8 @@ function drawLizard(g) {
   g.fillStyle(shade).fillCircle(5, 17, 1.8);
 
   // 짧고 통통한 다리 4개
-  [8, 13, 18, 22].forEach((x) => g.fillStyle(shade).fillEllipse(x, 23.5, 5.2, 4.4));
+  // 걷는 그림(step)에서는 1·3번째 다리를 살짝 든다.
+  [8, 13, 18, 22].forEach((x, i) => g.fillStyle(shade).fillEllipse(x, step && i % 2 === 0 ? 22 : 23.5, 5.2, 4.4));
 
   // 동그란 몸통 + 밝은 배
   g.fillStyle(body).fillEllipse(15, 17, 23, 16);
@@ -557,16 +624,18 @@ function drawLizard(g) {
 
 // 저주받은 기사 (30×36, 오른쪽을 봄): 검은 갑옷, 붉은 무늬 방패, 붉은 검
 // withShield가 false면 방패가 부서진 모습
-function drawKnight(g, withShield) {
+function drawKnight(g, withShield, step = false) {
   g.fillStyle(0x000000, 0.35).fillEllipse(15, 34, 22, 5); // 그림자
   const outline = 0x9a93b5;
   // 붉은 검 (뒤쪽에 비스듬히 들고 있음)
   for (let i = 0; i < 12; i += 1) px(g, outline, 3 + Math.floor(i / 3), 3 + i, 3, 2);
   for (let i = 0; i < 12; i += 1) px(g, 0xd9303a, 4 + Math.floor(i / 3), 3 + i, 1, 2);
   px(g, 0x7a5130, 6, 15, 3, 3); // 손잡이
-  // 다리
-  px(g, outline, 9, 25, 12, 9);
-  px(g, 0x1a1824, 10, 26, 4, 8);
+  // 다리 (걷는 그림(step)에서는 왼쪽 다리를 2px 든다)
+  const lift = step ? 2 : 0;
+  px(g, outline, 9, 25, 6, 9 - lift);
+  px(g, outline, 15, 25, 6, 9);
+  px(g, 0x1a1824, 10, 26, 4, 8 - lift);
   px(g, 0x1a1824, 16, 26, 4, 8);
   // 몸통 갑옷
   px(g, outline, 7, 13, 16, 14);

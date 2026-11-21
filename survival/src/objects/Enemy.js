@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
-import { ENEMIES, SPAWN } from '../config.js';
-import { TEX } from '../gfx/placeholders.js';
+import { ENEMIES, SPAWN, ENEMY_ANIM } from '../config.js';
+import { TEX, ANIM_FRAMES } from '../gfx/placeholders.js';
 
 const AVOID_RAD = Phaser.Math.DegToRad(SPAWN.avoidAngle);
 const ENEMY_FLASH_MS = 80; // 맞았을 때 하얗게 깜빡이는 시간
@@ -47,7 +47,10 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
     this.shieldHits = type.shieldHits || 0; // 남은 방패 막기 횟수 (저주받은 기사)
     this.justBlocked = false; // 방금 받은 공격을 방패로 막았는지 (막았으면 그 공격의 효과도 무시)
 
-    this.setTexture(type.texture).setFlipX(false).clearTint();
+    this.baseTexture = type.texture; // 지금 모습의 기본 그림 (기사는 방패가 부서지면 바뀐다)
+    this.animFrame = -1; // 지금 보여주는 애니메이션 그림 번호
+    this.animOffset = Math.random() * 1000; // 몬스터마다 걸음이 어긋나도록
+    this.setTexture(type.texture).setFlipX(false).setAngle(0).clearTint();
     this.enableBody(true, x, y, true, true);
     // 충돌 판정은 그림 가운데의 원
     this.body.setCircle(type.radius, this.width / 2 - type.radius, this.height / 2 - type.radius);
@@ -75,14 +78,17 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
   // 피해를 받는다. 쓰러졌으면 true를 돌려준다. (쓰러진 뒤 처리는 GameScene이 한다)
   // - 방패가 있으면(기사) 피해 없이 막고 남은 횟수를 하나 줄인다. 화상 1틱도 1번으로 센다.
   // - 도마뱀처럼 damageTaken이 있으면 그 비율만큼만 받는다.
-  takeDamage(amount) {
+  // kind: 'burn'이면 화상 피해 (피해 숫자 색이 다르고 불꽃이 튀지 않는다)
+  takeDamage(amount, kind) {
     if (!this.active || this.hp <= 0) return false;
     this.justBlocked = false;
     if (this.hasShield) {
       this.blockHit();
       return false;
     }
-    this.hp -= amount * (this.stats.damageTaken ?? 1);
+    const dealt = amount * (this.stats.damageTaken ?? 1);
+    this.hp -= dealt;
+    if (this.scene.onEnemyDamaged) this.scene.onEnemyDamaged(this, dealt, kind);
     // 맞으면 짧게 하얗게 깜빡인다.
     this.flashLeft = ENEMY_FLASH_MS;
     this.refreshTint();
@@ -99,7 +105,11 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
     if (this.shieldHits === 0) {
       // 방패가 산산조각 나고, 방패 없는 모습으로 바뀐다.
       if (this.scene.shieldBreakParticles) this.scene.shieldBreakParticles.emitParticleAt(this.x + front, this.y, 18);
-      if (this.stats.textureBroken) this.setTexture(this.stats.textureBroken);
+      if (this.stats.textureBroken) {
+        this.baseTexture = this.stats.textureBroken;
+        this.animFrame = -1;
+        this.setTexture(this.baseTexture);
+      }
     }
     this.updateShieldBar();
   }
@@ -218,6 +228,8 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
       if (this.flashLeft <= 0) this.refreshTint();
     }
 
+    this.updateAnimation(time);
+
     if (this.isBurning && this.updateBurn(delta)) return;
 
     this.setDepth(this.y + this.stats.feetOffset);
@@ -275,6 +287,19 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
     this.setFlipX(dx < 0);
   }
 
+  // 움직임 애니메이션: 정해진 시간마다 다음 그림으로 바꾼다. 감전 중에는 멈춘다.
+  // 그림 크기가 같아서 충돌 판정은 그대로이고, 기우는 각도(angle)도 충돌에는 영향이 없다.
+  updateAnimation(time) {
+    const frames = ANIM_FRAMES[this.baseTexture];
+    const anim = ENEMY_ANIM[this.typeKey];
+    if (!frames || !anim || this.isStunned) return;
+    const index = Math.floor((time + this.animOffset) / anim.frameTime) % frames.length;
+    if (index === this.animFrame) return;
+    this.animFrame = index;
+    this.setTexture(frames[index]);
+    if (anim.sway) this.setAngle(index % 2 ? anim.sway : -anim.sway);
+  }
+
   // 화상 진행. 화상 피해로 쓰러졌으면 true
   updateBurn(delta) {
     this.burnTickLeft -= delta;
@@ -289,7 +314,7 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
     if (this.burnTickLeft <= 0) {
       this.burnTickLeft += BURN_TICK_MS;
       this.burnTicks -= 1; // 마지막 피해면 여기서 화상이 끝난다 (색은 아래 takeDamage가 정리)
-      if (this.takeDamage(this.burnDps)) {
+      if (this.takeDamage(this.burnDps, 'burn')) {
         this.burnTicks = 0;
         this.scene.onEnemyKilled(this);
         return true;

@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { GAME_WIDTH, GAME_HEIGHT, FONT_FAMILY, SHOW_DEBUG_INFO, PLAYER, DEPTH, TIMELINE, BOSS } from '../config.js';
+import { GAME_WIDTH, GAME_HEIGHT, FONT_FAMILY, SHOW_DEBUG_INFO, PLAYER, DEPTH, TIMELINE, BOSS, ENEMY_DEATH, HIT_SPARK, DAMAGE_NUMBERS } from '../config.js';
 import { createPlaceholderTextures, TEX } from '../gfx/placeholders.js';
 import Controls from '../systems/Controls.js';
 import MapManager from '../systems/MapManager.js';
@@ -14,6 +14,7 @@ import { pickUpgrades } from '../systems/Upgrades.js';
 import { calcScore } from '../systems/Score.js';
 import { Settings } from '../systems/Settings.js';
 import Player from '../objects/Player.js';
+import DamageNumbers from '../systems/DamageNumbers.js';
 
 // 실제 플레이 화면
 export default class GameScene extends Phaser.Scene {
@@ -141,6 +142,32 @@ export default class GameScene extends Phaser.Scene {
       })
       .setDepth(DEPTH.effects);
 
+    // 몬스터가 쓰러질 때: 납작해지며 사라지는 그림(재사용)과 몸 색 입자
+    this.deathImages = this.add.group({ classType: Phaser.GameObjects.Image, maxSize: ENEMY_DEATH.maxAtOnce });
+    this.deathParticles = this.add
+      .particles(0, 0, TEX.spark, {
+        lifespan: 380,
+        speed: { min: 30, max: 110 },
+        scale: { start: 1, end: 0 },
+        alpha: { start: 0.9, end: 0 },
+        emitting: false,
+      })
+      .setDepth(DEPTH.effects);
+
+    // 타격감: 맞은 자리에 튀는 작은 불꽃과 떠오르는 피해 숫자
+    this.hitSparks = this.add
+      .particles(0, 0, TEX.spark, {
+        lifespan: HIT_SPARK.lifespan,
+        speed: { min: 60, max: 160 },
+        scale: { start: 0.9, end: 0 },
+        alpha: { start: 1, end: 0 },
+        tint: [0xffffff, 0xfff3b0, 0xffd27a],
+        blendMode: 'ADD',
+        emitting: false,
+      })
+      .setDepth(DEPTH.effects + 4);
+    this.damageNumbers = new DamageNumbers(this);
+
     // 카메라가 루미엔을 항상 화면 정중앙에 두고 따라간다.
     const camera = this.cameras.main;
     camera.startFollow(this.player, true);
@@ -208,8 +235,50 @@ export default class GameScene extends Phaser.Scene {
       return;
     }
     this.gems.drop(enemy.x, enemy.y, enemy.stats.xp);
+    this.playEnemyDeath(enemy);
     enemy.despawn();
     this.kills += 1;
+  }
+
+  // 몬스터가 피해를 받았을 때 (Enemy.takeDamage가 부른다): 불꽃 + 피해 숫자
+  onEnemyDamaged(enemy, amount, kind) {
+    const top = enemy.y - enemy.height / 2;
+    const burn = kind === 'burn';
+    if (!burn) this.hitSparks.emitParticleAt(enemy.x, enemy.y - 2, HIT_SPARK.count);
+    this.damageNumbers.show(enemy.x, top, amount, burn ? DAMAGE_NUMBERS.burnColor : DAMAGE_NUMBERS.color);
+  }
+
+  // 쓰러지는 연출: 같은 모습의 그림이 발밑을 기준으로 옆으로 퍼지며 납작해지고 사라진다. + 몸 색 입자
+  playEnemyDeath(enemy) {
+    const colors = ENEMY_DEATH.colors[enemy.typeKey];
+    if (colors) {
+      this.deathParticles.setParticleTint(colors);
+      this.deathParticles.emitParticleAt(enemy.x, enemy.y, ENEMY_DEATH.particles);
+    }
+
+    const image = this.deathImages.get(enemy.x, enemy.y, enemy.texture.key);
+    if (!image) return; // 한꺼번에 너무 많이 쓰러지면 입자만
+    image
+      .setTexture(enemy.texture.key)
+      .setActive(true)
+      .setVisible(true)
+      .setOrigin(0.5, 1)
+      .setPosition(enemy.x, enemy.y + enemy.height / 2)
+      .setFlipX(enemy.flipX)
+      .setAngle(0)
+      .setScale(1)
+      .setAlpha(1)
+      .setDepth(enemy.depth)
+      .clearTint();
+    this.tweens.add({
+      targets: image,
+      scaleX: ENEMY_DEATH.squashX,
+      scaleY: ENEMY_DEATH.squashY,
+      alpha: 0,
+      duration: ENEMY_DEATH.time,
+      ease: 'Quad.easeIn',
+      onComplete: () => this.deathImages.killAndHide(image),
+    });
   }
 
   // 몬스터가 루미엔에게 닿았을 때.
@@ -451,6 +520,7 @@ export default class GameScene extends Phaser.Scene {
       }
     }
     this.elapsed += delta;
+    this.damageNumbers.update(delta);
     this.player.move(this.controls.getMoveVector());
     this.spawner.update(delta, this.elapsed / 1000);
     this.magicCircle.update(delta, this.elapsed / 1000);

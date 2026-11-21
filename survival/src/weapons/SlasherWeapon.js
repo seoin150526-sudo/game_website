@@ -33,6 +33,7 @@ export default class SlasherWeapon extends Weapon {
   swing() {
     this.swingCount += 1;
     const { x, y } = this.player;
+    this.player.playAttack();
     this.playSwingEffect();
 
     // 원형 베기: 몬스터 몸이 30px 원에 닿으면 맞는다.
@@ -47,22 +48,43 @@ export default class SlasherWeapon extends Weapon {
       if (weaken) enemy.weaken(this.def.weakenRatio);
     });
 
-    // 검기: 루미엔이 보고 있는 방향으로 부채꼴로 퍼지게, 0.15초마다 하나씩 차례로 날린다.
-    // 예) 3개 = 보는 방향 기준 -15°, 0°, +15° (한쪽 끝부터 반대쪽 끝 순서)
-    // 각 검기는 날아가는 순간의 루미엔 위치와 보는 방향에서 출발한다. (게임 시계를 써서 일시정지하면 같이 멈춘다)
+    // 검기: 0.15초마다 하나씩 차례로, 가까운 몬스터를 자동으로 노려서 날린다. (2026-11-15 변경)
+    // i번째 검기는 그 순간 i번째로 가까운 몬스터를 노린다. 몬스터가 검기보다 적으면 가까운 몬스터부터
+    // 다시 차례로 노린다. 날아갈 거리 안에 몬스터가 없으면 전처럼 보는 방향으로 부채꼴.
+    // 각 검기는 날아가는 순간의 루미엔 위치에서 출발한다. (게임 시계를 써서 일시정지하면 같이 멈춘다)
     const count = this.levelStats.waves;
     const spread = (this.def.waveSpread * Math.PI) / 180;
     for (let i = 0; i < count; i += 1) {
-      const offset = (i - (count - 1) / 2) * spread;
       const shoot = () => {
         if (this.player.isDead) return;
-        const { facing } = this.player;
-        const angle = Math.atan2(facing.y, facing.x) + offset;
-        this.launchWave(this.player.x, this.player.y, Math.cos(angle), Math.sin(angle));
+        const { x: px, y: py, facing } = this.player;
+        const targets = this.findNearestEnemies(count);
+        let angle;
+        if (targets.length > 0) {
+          const target = targets[i % targets.length];
+          angle = Math.atan2(target.y - py, target.x - px);
+        } else {
+          angle = Math.atan2(facing.y, facing.x) + (i - (count - 1) / 2) * spread;
+        }
+        this.launchWave(px, py, Math.cos(angle), Math.sin(angle));
       };
       if (i === 0) shoot();
       else this.scene.time.delayedCall(i * this.def.waveInterval, shoot);
     }
+  }
+
+  // 검기가 닿을 수 있는 거리 안의 몬스터를 가까운 순서로 count마리까지
+  findNearestEnemies(count) {
+    const { x, y } = this.player;
+    const range2 = this.def.wave.maxDistance * this.def.wave.maxDistance;
+    const list = [];
+    this.enemies.getChildren().forEach((enemy) => {
+      if (!enemy.active) return;
+      const d2 = (enemy.x - x) ** 2 + (enemy.y - y) ** 2;
+      if (d2 < range2) list.push({ enemy, d2 });
+    });
+    list.sort((a, b) => a.d2 - b.d2);
+    return list.slice(0, count).map((item) => item.enemy);
   }
 
   launchWave(x, y, dirX, dirY) {

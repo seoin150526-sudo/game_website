@@ -77,6 +77,7 @@ export default class FireballWeapon extends Weapon {
     const startX = this.player.x + (this.player.flipX ? -10 : 10);
     const startY = this.player.y - 8;
     const count = this.levelStats.projectiles;
+    this.player.playAttack();
     const spread = (this.def.spreadAngle * Math.PI) / 180;
 
     for (let i = 0; i < count; i += 1) {

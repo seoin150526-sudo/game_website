@@ -38,6 +38,20 @@ export const PLAYER = {
   shakeIntensity: 0.005, // 화면 흔들림 세기 (약하게)
 };
 
+// 루미엔 애니메이션 (GDD 3-2, Polish P1). 보이는 그림만 움직이고 충돌 판정은 그대로다.
+export const PLAYER_ANIM = {
+  idlePeriod: 1200, // 대기: 위아래로 한 번 흔들리는 시간 (ms)
+  idleAmount: 1.5, // 대기: 흔들리는 높이 (px)
+  walkPeriod: 360, // 걷기: 두 걸음(왼발·오른발)에 걸리는 시간 (ms)
+  walkHop: 0, // 걷기: 걸음마다 통통 뜨는 높이 (px) (2.5 → 1 → 0, 사용자 요청: 움직일 때 몸이 떨리지 않게)
+  walkTilt: 0, // 걷기: 좌우로 기우는 각도 (도) (5 → 3 → 0)
+  staffX: 11, // 지팡이 쥔 곳: 그림 중심에서 오른쪽으로 (px)
+  staffY: 7, // 지팡이 쥔 곳: 그림 중심에서 아래로 (px)
+  staffGrip: 0.7, // 지팡이 그림에서 쥔 곳의 높이 비율 (0 = 보석, 1 = 끝)
+  swingTime: 240, // 공격: 지팡이를 휘둘렀다가 돌아오는 시간 (ms)
+  swingAngle: 55, // 공격: 보는 쪽으로 휘두르는 각도 (도)
+};
+
 // 끝없는 맵 (GDD 9장)
 // 맵을 512px 정사각형 "구역"으로 나눠, 화면 주변 구역만 만들고 멀어진 구역은 지운다.
 export const MAP = {
@@ -59,6 +73,55 @@ export const MAP = {
 
 // 몬스터 (GDD 5장)
 // radius = 충돌 원 반지름, feetOffset = 그림 중심에서 바닥까지 거리
+// 몬스터 애니메이션 (Polish P2). 그림 순서는 gfx/placeholders.js의 ANIM_FRAMES
+// frameTime: 그림 한 장을 보여주는 시간 (ms), sway: 걸음마다 좌우로 기우는 각도 (도)
+export const ENEMY_ANIM = {
+  slime: { frameTime: 150 }, // 납작 → 원래 → 길쭉, 통통 튀기
+  bat: { frameTime: 110 }, // 날갯짓
+  lizard: { frameTime: 180, sway: 4 },
+  knight: { frameTime: 260, sway: 3 },
+  boss: { frameTime: 450 }, // 천천히 숨쉬기
+};
+
+// 몬스터가 쓰러질 때 (Polish P2): 납작해지며 사라지고 몸 색 입자가 흩어진다.
+export const ENEMY_DEATH = {
+  time: 260, // 사라지는 시간 (ms)
+  squashX: 1.4, // 옆으로 퍼지는 배율
+  squashY: 0.15, // 납작해지는 배율
+  particles: 6, // 흩어지는 입자 수
+  maxAtOnce: 120, // 한꺼번에 보여줄 수 있는 쓰러짐 연출 수 (넘으면 입자만)
+  colors: {
+    slime: [0x7b3fc4, 0xa98be0, 0x4e2585],
+    bat: [0x3d3166, 0x8a7cc0, 0xff4d4d],
+    lizard: [0x2a2540, 0x4a3d7a, 0x3e3758],
+    knight: [0x9a93b5, 0x2b2838, 0xb3202a],
+  },
+};
+
+// 타격감 (Polish P3): 맞은 자리의 불꽃과 머리 위로 떠오르는 피해 숫자
+export const HIT_SPARK = {
+  count: 3, // 한 번 맞을 때 튀는 불꽃 수 (화상 피해는 불꽃 없음)
+  lifespan: 200, // 불꽃이 보이는 시간 (ms)
+};
+export const DAMAGE_NUMBERS = {
+  lifetime: 650, // 숫자가 보이는 시간 (ms)
+  rise: 22, // 떠오르는 높이 (px)
+  spreadX: 6, // 같은 몬스터가 여러 번 맞아도 겹치지 않게 좌우로 흩는 범위 (px)
+  popTime: 100, // 처음에 톡 커졌다가 원래 크기로 돌아오는 시간 (ms)
+  popScale: 1.5, // 처음 크기 배율
+  fadeStart: 0.6, // 이 비율이 지나면 흐려지기 시작
+  maxAtOnce: 80, // 한꺼번에 보여줄 수 있는 숫자 수 (넘으면 건너뜀)
+  color: 0xffffff, // 보통 피해: 흰색
+  burnColor: 0xffa04d, // 화상 피해: 주황색
+  bigValue: 25, // 이 이상이면 큰 피해: 노랗고 크게
+  bigColor: 0xffe14d,
+  bigScale: 1.3,
+  fontSize: 14, // 숫자 글꼴 크기 (px)
+  cellWidth: 12, // 숫자 한 칸 크기 (px)
+  cellHeight: 18,
+  letterSpacing: -2,
+};
+
 export const ENEMIES = {
   // selfDestruct: 루미엔에게 닿으면 피해를 주고 사라진다 (보석 없음, 처치 수에 안 들어감)
   slime: { texture: 'slime', hp: 40, speed: 65, damage: 10, xp: 5, radius: 9, feetOffset: 9, selfDestruct: true },
@@ -215,15 +278,15 @@ export const WEAPONS = {
     name: '루나 슬래셔',
     icon: 'icon-slasher',
     iconMax: 'icon-slasher-purple', // Lv5 아이콘
-    acquireText: ['푸른 검으로 주변을 원형으로 베기', '공격력 20 · 6초마다 · 범위 60px', '검기 1개 발사'],
+    acquireText: ['푸른 검으로 주변을 원형으로 베기', '공격력 20 · 12초마다 · 범위 60px', '검기 1개 발사'],
     damage: 20, // 원형 베기 피해
-    cooldown: 6000, // 6초마다
+    cooldown: 12000, // 12초마다 (6초 → 사용자 요청으로 2배)
     range: 60, // 루미엔으로부터 60px (기획서 30px → 사용자 요청으로 2배). 몬스터 몸이 이 원에 닿으면 맞는다
     swingTime: 300, // 한 바퀴 베는 연출 시간 (ms)
     // 검기: 기획서에 수치가 없어서 정한 값 (Alpha 테스트로 조정)
     wave: { damage: 15, speed: 360, maxDistance: 420, radius: 10 },
     waveInterval: 150, // 검기를 한꺼번에 쏘지 않고 0.15초 간격으로 하나씩 날린다
-    waveSpread: 15, // 검기끼리 벌어지는 각도. 보고 있는 방향으로 부채꼴로 퍼진다 (5개면 -30°~+30°)
+    waveSpread: 15, // 검기끼리 벌어지는 각도. 보고 있는 방향으로 부채꼴로 퍼진다 (10개면 -67.5°~+67.5°)
     weakenRatio: 0.5, // Lv5: 베인 적의 공격력 50% (검기에 맞은 적은 해당 없음)
     levels: [
       { waves: 1, text: ['검기 1개'] },
@@ -231,10 +294,10 @@ export const WEAPONS = {
       { waves: 3, text: ['검기 +1 (총 3개)'] },
       { waves: 4, text: ['검기 +1 (총 4개)'] },
       {
-        waves: 5,
+        waves: 10, // 사용자 요청으로 5 → 10 (Lv4보다 6개 많음)
         weaken: true,
         purple: true,
-        text: ['검기 +1 (총 5개)', '★ 최종: 베인 적 공격력 50%', '루나 슬래셔가 보라색으로'],
+        text: ['검기 +6 (총 10개)', '★ 최종: 베인 적 공격력 50%', '루나 슬래셔가 보라색으로'],
       },
     ],
   },
