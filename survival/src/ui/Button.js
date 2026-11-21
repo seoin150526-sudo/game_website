@@ -11,7 +11,7 @@ const STYLE = {
 };
 
 // 메뉴 버튼: 마우스를 올리면 테두리가 빛나고, 누르면 살짝 눌렸다가 onClick이 불린다.
-// (효과음은 Polish 단계에서 사운드를 넣기로 하면 여기에 추가한다)
+// (사운드는 넣지 않기로 함: 2026-11-21 결정)
 export default class Button extends Phaser.GameObjects.Container {
   constructor(scene, x, y, label, onClick, { width = 280, height = 52, fontSize = 22, color } = {}) {
     super(scene, x, y);

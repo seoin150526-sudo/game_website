@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Survival 그림 미리보기</title>
+  <style>
+    :root { color-scheme: dark; }
+    body { margin: 0; padding: 24px 16px 48px; background: #14111f; color: #e8e4ff; font-family: 'Malgun Gothic', system-ui, sans-serif; }
+    h1 { margin: 0 0 4px; font-size: 22px; }
+    p.note { margin: 0 0 16px; color: #a9a3c8; font-size: 14px; line-height: 1.6; }
+    .bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 20px; font-size: 14px; }
+    .bar label { display: flex; align-items: center; gap: 6px; }
+    h2 { font-size: 16px; margin: 28px 0 10px; color: #c9b8ff; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+    .card { background: #1f1a33; border: 1px solid #332b55; border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 6px; }
+    .card.replaced { border-color: #4fd18b; }
+    .pic { height: 130px; display: flex; align-items: center; justify-content: center; border-radius: 4px; overflow: hidden; }
+    .pic.checker { background: repeating-conic-gradient(#2a2440 0% 25%, #221d36 0% 50%) 0 0 / 16px 16px; }
+    .pic.dark { background: #2a3324; }
+    .pic img { image-rendering: pixelated; }
+    .name { font-family: Consolas, monospace; font-size: 13px; word-break: break-all; }
+    .meta { font-size: 12px; color: #a9a3c8; }
+    .tag { font-size: 11px; padding: 1px 6px; border-radius: 999px; align-self: flex-start; }
+    .tag.code { background: #332b55; color: #c9c3ff; }
+    .tag.image { background: #1d4a33; color: #9ff0c4; }
+    .tag.auto { background: #4a3d1d; color: #f0d79f; }
+  </style>
+</head>
+<body>
+  <h1>Survival 그림 미리보기</h1>
+  <p class="note">
+    게임에 쓰이는 그림 전체입니다. 개발 서버에서만 열리고(<code>npm run dev</code> → <code>/assets-preview.html</code>), 빌드에는 들어가지 않습니다.<br />
+    <b>파일 이름</b>대로 <code>survival/src/images/</code>에 PNG를 넣으면 바뀝니다. 프롬프트는 <code>survival/ASSETS.md</code>.
+    초록 테두리 = 직접 넣은 이미지로 바뀐 그림.
+  </p>
+  <div class="bar">
+    <label>확대 <select id="zoom"><option>2</option><option>3</option><option selected>4</option><option>6</option></select>배</label>
+    <label>배경 <select id="bg"><option value="checker" selected>투명 격자</option><option value="dark">게임 바닥색</option></select></label>
+    <span id="count"></span>
+  </div>
+  <div id="groups"></div>
+  <div id="phaser" style="width:1px;height:1px;overflow:hidden;position:absolute;left:-10px"></div>
+  <script type="module" src="./src/tools/assetsPreview.js"></script>
+</body>
+</html>
