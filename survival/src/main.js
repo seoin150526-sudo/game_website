@@ -29,5 +29,5 @@ const game = new Phaser.Game({
   scene: [MenuScene, GameScene, HudScene, LevelUpScene, PauseScene, ResultScene],
 });
 
-// 브라우저 콘솔에서 상태를 확인할 수 있도록 노출 (개발용)
-window.__SURVIVAL__ = game;
+// 브라우저 콘솔에서 상태를 확인할 수 있도록 노출 (개발 서버에서만)
+if (import.meta.env.DEV) window.__SURVIVAL__ = game;

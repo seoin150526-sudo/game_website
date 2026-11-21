@@ -20,8 +20,10 @@ export const COLORS = {
 
 export const FONT_FAMILY = '"Noto Sans KR", "Malgun Gothic", sans-serif';
 
-// 개발 중 확인용 정보(좌표, 속도)를 화면에 보여줄지. Polish 단계에서 false로 바꾼다.
-export const SHOW_DEBUG_INFO = true;
+// 개발용 정보(왼쪽 위 글씨)와 테스트 키(K·T·L·M·B)를 켤지.
+// 개발 서버(npm run dev)에서만 켜지고, 빌드한 게임(build, build:site → 게임 박스·itch.io)에서는 자동으로 꺼진다. (Polish P8)
+// 개발 중에 잠깐 끄고 보고 싶으면 false로 바꾼다.
+export const SHOW_DEBUG_INFO = import.meta.env.DEV;
 
 // 플레이어 루미엔 (GDD 3장)
 export const PLAYER = {
