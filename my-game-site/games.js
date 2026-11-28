@@ -11,4 +11,5 @@
 const GAMES = [
   { title: "가위바위보 배틀", folder: "rock-paper-scissors", intro: "가위바위보를 해서 이기면 상대 HP를 깎는 전투 게임!", date: "2026-11-01", image: "assets/rock-paper-scissors.svg" },
   { title: "Survival", folder: "survival", intro: "마법사 루미엔이 되어 몰려오는 몬스터 속에서 6분 동안 살아남아라!", date: "2026-11-08", image: "assets/survival.svg" },
+  { title: "fish!", folder: "tower-defense", intro: "용왕이 되어 물고기로 바다에 쳐들어오는 사람들을 막고 용궁을 지켜라!", date: "2026-11-22", image: "assets/tower-defense.svg" },
 ];

@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" shape-rendering="crispEdges">
+  <title>fish! 대표 그림</title>
+  <defs>
+    <linearGradient id="td-sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0b2a4a"/>
+      <stop offset="1" stop-color="#041222"/>
+    </linearGradient>
+    <radialGradient id="td-glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#5fd0ff" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#5fd0ff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- 깊은 바다와 빛줄기 -->
+  <rect width="640" height="400" fill="url(#td-sea)"/>
+  <g fill="#6fc3ff" opacity="0.06">
+    <polygon points="90,0 170,0 40,400 -40,400"/>
+    <polygon points="330,0 400,0 300,400 220,400"/>
+    <polygon points="520,0 590,0 520,400 440,400"/>
+  </g>
+
+  <!-- 바다 밑 흙길 (S자) -->
+  <g fill="#2a2116">
+    <rect x="0" y="62" width="500" height="56"/>
+    <rect x="444" y="62" width="56" height="150"/>
+    <rect x="90" y="156" width="410" height="56"/>
+    <rect x="90" y="156" width="56" height="150"/>
+    <rect x="90" y="250" width="460" height="56"/>
+  </g>
+  <g fill="#6e5a3d">
+    <rect x="0" y="68" width="494" height="44"/>
+    <rect x="450" y="68" width="44" height="138"/>
+    <rect x="96" y="162" width="398" height="44"/>
+    <rect x="96" y="162" width="44" height="138"/>
+    <rect x="96" y="256" width="454" height="44"/>
+  </g>
+
+  <!-- 용궁 -->
+  <circle cx="590" cy="278" r="90" fill="url(#td-glow)"/>
+  <rect x="546" y="214" width="88" height="128" fill="#1b3a4f"/>
+  <rect x="554" y="222" width="72" height="112" fill="#b32a3c"/>
+  <rect x="554" y="222" width="72" height="112" fill="none" stroke="#e8b64c" stroke-width="5"/>
+  <circle cx="590" cy="278" r="9" fill="#ffd34d"/>
+
+  <!-- 꾸밈: 해초, 불가사리, 말미잘 -->
+  <g fill="#1f7a4d">
+    <rect x="24" y="214" width="10" height="34"/><rect x="38" y="204" width="10" height="44"/><rect x="52" y="220" width="10" height="28"/>
+    <rect x="300" y="104" width="10" height="44" transform="translate(0 20)"/><rect x="314" y="118" width="10" height="30"/>
+  </g>
+  <polygon points="250,330 258,346 276,348 262,358 266,376 250,366 234,376 238,358 224,348 242,346" fill="#c4562a"/>
+  <g fill="#b8447a"><circle cx="40" cy="352" r="16"/></g><circle cx="40" cy="352" r="7" fill="#e27aa8"/>
+
+  <!-- 적: 스쿠버다이버들 (길 위) -->
+  <g>
+    <rect x="40" y="82" width="10" height="16" fill="#111"/>
+    <rect x="50" y="78" width="34" height="24" fill="#f5c518"/>
+    <rect x="58" y="84" width="16" height="12" fill="#6f7c88"/>
+    <rect x="84" y="82" width="14" height="16" fill="#2b2b2b"/><rect x="92" y="85" width="5" height="10" fill="#7fd3ff"/>
+  </g>
+  <g>
+    <rect x="180" y="82" width="10" height="16" fill="#111"/>
+    <rect x="190" y="78" width="34" height="24" fill="#f5c518"/>
+    <rect x="198" y="84" width="16" height="12" fill="#6f7c88"/>
+    <rect x="224" y="82" width="14" height="16" fill="#2b2b2b"/><rect x="232" y="85" width="5" height="10" fill="#7fd3ff"/>
+  </g>
+  <!-- 보스: 잠수함 -->
+  <g>
+    <rect x="300" y="258" width="12" height="40" fill="#3a3f47"/>
+    <rect x="312" y="252" width="150" height="52" fill="#07090c"/>
+    <rect x="462" y="262" width="16" height="32" fill="#07090c"/>
+    <rect x="370" y="262" width="36" height="32" fill="#1b2027"/>
+    <rect x="384" y="274" width="8" height="8" fill="#ff4d4d"/>
+  </g>
+
+  <!-- 물고기: 물총고기 (흰 몸, 검은 줄무늬) -->
+  <g>
+    <polygon points="232,22 232,54 250,38" fill="#1b2733"/>
+    <rect x="250" y="24" width="56" height="28" fill="#f2f4f7"/>
+    <rect x="262" y="24" width="7" height="28" fill="#15181c"/><rect x="280" y="24" width="7" height="28" fill="#15181c"/>
+    <rect x="296" y="30" width="5" height="5" fill="#000"/>
+    <rect x="306" y="34" width="6" height="6" fill="#7fd3ff"/>
+  </g>
+  <!-- 물줄기 -->
+  <g fill="#4fb8ff"><rect x="318" y="34" width="10" height="6"/><rect x="336" y="36" width="10" height="6"/><rect x="354" y="40" width="10" height="6"/></g>
+
+  <!-- 복어 (검은 몸, 흰 점) -->
+  <g>
+    <rect x="186" y="230" width="48" height="48" fill="#10141a"/>
+    <rect x="178" y="244" width="10" height="20" fill="#0a0d12"/>
+    <g fill="#e8edf2"><rect x="196" y="238" width="6" height="6"/><rect x="214" y="246" width="6" height="6"/><rect x="200" y="262" width="6" height="6"/><rect x="220" y="264" width="6" height="6"/></g>
+    <rect x="226" y="238" width="6" height="6" fill="#fff"/>
+  </g>
+  <!-- 청새치 -->
+  <g>
+    <polygon points="520,116 520,148 534,132" fill="#0b2f6b"/>
+    <rect x="534" y="122" width="56" height="20" fill="#1f5fbf"/>
+    <rect x="540" y="136" width="44" height="6" fill="#6fb4ff"/>
+    <rect x="590" y="129" width="40" height="5" fill="#1a3f7a"/>
+  </g>
+
+  <!-- 제목 -->
+  <text x="470" y="50" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="54" font-weight="bold" fill="#e8f6ff" stroke="#0a3a66" stroke-width="6" paint-order="stroke">fish!</text>
+
+  <!-- 물방울 -->
+  <g fill="none" stroke="#bfe7ff" stroke-width="2" opacity="0.6">
+    <circle cx="420" cy="40" r="5"/><circle cx="432" cy="22" r="3"/><circle cx="150" cy="360" r="4"/><circle cx="600" cy="60" r="4"/>
+  </g>
+</svg>
