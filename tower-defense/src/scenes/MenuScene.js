@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { GAME_WIDTH, GAME_HEIGHT, FONT_FAMILY, COLORS, VERSION, IS_SITE_BUILD, SITE_HOME_URL } from '../config.js';
-import { TEX, createPlaceholders } from '../gfx/placeholders.js';
+import { TEX, createPlaceholders, playAnim } from '../gfx/placeholders.js';
 import { drawSea, addBubbles } from '../systems/MapGrid.js';
 import { preloadImageAssets } from '../gfx/imageAssets.js';
 import Button from '../ui/Button.js';
@@ -15,6 +15,20 @@ export default class MenuScene extends Phaser.Scene {
 
   // src/images 폴더의 힉스필드 그림을 모두 불러온다 (없으면 임시 그림)
   preload() {
+    // 그림이 많아서(200장 넘게) 처음에 잠깐 걸린다: 불러오는 동안 진행 막대를 보여 준다
+    const bar = this.add.graphics();
+    const label = this.add
+      .text(CX, GAME_HEIGHT / 2 - 30, '바닷속을 불러오는 중…', { fontFamily: FONT_FAMILY, fontSize: '22px', color: COLORS.text })
+      .setOrigin(0.5);
+    this.load.on('progress', (p) => {
+      bar.clear();
+      bar.fillStyle(0x0f4c7a).fillRoundedRect(CX - 200, GAME_HEIGHT / 2, 400, 16, 8);
+      bar.fillStyle(0x7fd3ff).fillRoundedRect(CX - 200, GAME_HEIGHT / 2, Math.max(16, 400 * p), 16, 8);
+    });
+    this.load.once('complete', () => {
+      bar.destroy();
+      label.destroy();
+    });
     preloadImageAssets(this);
   }
 
@@ -28,7 +42,8 @@ export default class MenuScene extends Phaser.Scene {
     // 멀리서 헤엄치는 물고기 무리
     for (let i = 0; i < 6; i += 1) {
       const y = Phaser.Math.Between(420, 640);
-      const fish = this.add.image(-60 - i * 120, y, TEX.squirt).setAlpha(0.35).setScale(0.8).setDepth(2);
+      const fish = this.add.sprite(-60 - i * 120, y, TEX.squirt).setAlpha(0.35).setScale(0.8).setDepth(2);
+      playAnim(fish, TEX.squirt);
       this.tweens.add({ targets: fish, x: GAME_WIDTH + 80, duration: Phaser.Math.Between(14000, 20000), delay: i * 900, repeat: -1 });
     }
 

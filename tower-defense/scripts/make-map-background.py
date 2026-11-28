@@ -19,7 +19,7 @@ from PIL import Image, ImageDraw, ImageFilter
 
 ROOT = Path(__file__).resolve().parent.parent
 ART = ROOT / 'art' / 'higgsfield'
-OUT = ROOT / 'src' / 'images' / 'map-background.png'
+OUT = ROOT / 'src' / 'images' / 'map-background.jpg'
 
 # mapData.js의 숫자를 node로 읽어 온다
 data = json.loads(subprocess.check_output(
@@ -108,5 +108,5 @@ arr[..., :3] *= (1 - vignette[..., None] * 0.55)
 arr[..., :3] += top_light[..., None] * np.array([90, 170, 230])
 img = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8), 'RGBA')
 
-img.convert('RGB').save(OUT)
+img.convert('RGB').save(OUT, quality=90)
 print(f'맵 배경을 만들었어요: {OUT} ({W}×{H})')

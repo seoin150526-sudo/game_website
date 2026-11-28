@@ -100,3 +100,7 @@ def main():
 
 if __name__ == '__main__':
     main()
+    # 게임에 필요한 크기로 줄이기 (원본 시트는 art/에 그대로)
+    import runpy
+    if 'OUT_DIR' not in os.environ:
+        runpy.run_path(str(ROOT / 'scripts' / 'shrink-images.py'), run_name='__main__')

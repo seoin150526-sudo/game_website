@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { ENEMIES, TILE } from '../config.js';
-import { TEX } from '../gfx/placeholders.js';
+import { TEX, playAnim, faceToward } from '../gfx/placeholders.js';
 
 // 길을 따라 용궁으로 가는 적
 export default class Enemy {
@@ -25,7 +25,9 @@ export default class Enemy {
     // 방해 능력 첫 사용은 조금씩 다르게 (모두 한꺼번에 던지지 않게)
     this.abilityTimer = this.def.ability ? this.def.ability.every * Phaser.Math.FloatBetween(0.3, 1) : Infinity;
 
-    this.sprite = scene.add.image(this.x, this.y, TEX[type]).setDepth(this.def.boss ? 22 : 20);
+    this.sprite = scene.add.sprite(this.x, this.y, TEX[type]).setDepth(this.def.boss ? 22 : 20);
+    playAnim(this.sprite, TEX[type]);
+    this.bobPhase = Math.random() * Math.PI * 2;
     this.bar = scene.add.graphics().setDepth(23);
   }
 
@@ -58,7 +60,7 @@ export default class Enemy {
       const dx = to.x - this.x;
       const dy = to.y - this.y;
       const left = Math.hypot(dx, dy);
-      if (Math.abs(dx) > 0.5) this.sprite.setFlipX(dx < 0); // 옆모습 그림: 왼쪽으로 갈 때만 뒤집기
+      if (left > 0) faceToward(this.sprite, TEX[this.type], dx, dy); // 가는 방향의 자세 (왼쪽은 뒤집기, 아래는 아래 자세)
       if (move >= left) {
         this.x = to.x;
         this.y = to.y;
@@ -73,7 +75,13 @@ export default class Enemy {
       }
     }
     if (this.seg >= this.points.length - 1) this.arrived = true;
-    this.sprite.setPosition(this.x, this.y);
+    // 헤엄치며 살짝 위아래로 흔들린다 (보스는 묵직하게 천천히)
+    const bob = this.isBoss ? Math.sin(now / 700 + this.bobPhase) * 2 : Math.sin(now / 260 + this.bobPhase) * 2;
+    this.sprite.setPosition(this.x, this.y + (stunned ? 0 : bob));
+    // 감전되면 움직임 멈춤, 느려지면 움직임도 느리게
+    this.sprite.anims.timeScale = factor;
+    if (stunned) this.sprite.anims.pause();
+    else if (this.sprite.anims.isPaused) this.sprite.anims.resume();
 
     // 색으로 상태 표시: 맞음(흰색) > 감전(노랑) > 느려짐(파랑)
     if (now < this.flashUntil) this.sprite.setTintFill(0xffffff);

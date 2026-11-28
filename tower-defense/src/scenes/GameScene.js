@@ -37,6 +37,9 @@ export default class GameScene extends Phaser.Scene {
   create() {
     createPlaceholders(this);
     this.input.mouse?.disableContextMenu();
+    // 움직임 프레임은 모든 화면이 함께 쓰므로, 다시 시작할 때 일시정지·배속을 되돌린다
+    this.anims.resumeAll();
+    this.anims.globalTimeScale = 1;
 
     this.gold = ECONOMY.startGold;
     this.lives = ECONOMY.startLives;
@@ -531,20 +534,24 @@ export default class GameScene extends Phaser.Scene {
 
     switch (def.attack) {
       case 'shot':
-        this.projectiles.push(new Projectile(this, mouth.x, mouth.y, first, def.projectileSpeed, TEX.water, (e) => this.damageEnemy(e, t.damage)));
+        this.projectiles.push(
+          new Projectile(this, mouth.x, mouth.y, first, def.projectileSpeed, TEX.water, (e) => this.damageEnemy(e, t.damage, 'fx-splash'))
+        );
         break;
       case 'ink':
         this.projectiles.push(
           new Projectile(this, mouth.x, mouth.y, first, def.projectileSpeed, TEX.ink, (e) => {
             e.applySlow(def.slow.factor, def.slow.duration, this.clock);
-            this.damageEnemy(e, t.damage);
+            this.damageEnemy(e, t.damage, 'fx-ink');
           })
         );
         break;
       case 'pulse': {
         const base = t.sprite.scale;
         this.tweens.add({ targets: t.sprite, scale: base * 1.4, duration: 140, yoyo: true });
-        this.effects.pulse(t.x, t.y, t.range);
+        if (!this.effects.playFx('fx-shockwave', t.x, t.y, { width: t.range * 2, height: t.range * 2, alpha: 0.9 })) {
+          this.effects.pulse(t.x, t.y, t.range);
+        }
         targets.forEach((e) => {
           e.applySlow(def.slow.factor, def.slow.duration, this.clock);
           this.damageEnemy(e, t.damage);
@@ -553,7 +560,7 @@ export default class GameScene extends Phaser.Scene {
       }
       case 'shock':
         targets.forEach((e) => {
-          this.effects.lightning(t.x, t.y, e.x, e.y);
+          if (!this.effects.playFxBetween('fx-lightning', t.x, t.y, e.x, e.y, 40)) this.effects.lightning(t.x, t.y, e.x, e.y);
           e.stun(def.stun, this.clock);
           this.damageEnemy(e, t.damage);
         });
@@ -572,15 +579,19 @@ export default class GameScene extends Phaser.Scene {
           .filter(({ e, along, side }) => along > 0 && along <= t.range && side <= (e.isBoss ? 40 : 26))
           .sort((a, b) => a.along - b.along)
           .slice(0, def.targets);
-        this.effects.streak(mouth.x, mouth.y, t.x + dx * t.range, t.y + dy * t.range);
+        if (!this.effects.playFxBetween('fx-slash', mouth.x, mouth.y, t.x + dx * t.range, t.y + dy * t.range, 52)) {
+          this.effects.streak(mouth.x, mouth.y, t.x + dx * t.range, t.y + dy * t.range);
+        }
         hits.forEach(({ e }) => this.damageEnemy(e, t.damage));
         break;
       }
       case 'leap':
-        this.effects.leap(TEX[t.type], t.x, t.y, first, () => this.damageEnemy(first, t.damage));
+        this.effects.leap(t.sprite, TEX[t.type], t.x, t.y, first, () => this.damageEnemy(first, t.damage));
         break;
       case 'lure':
-        this.effects.pulse(t.x, t.y, t.range, 0xfff26b);
+        if (!this.effects.playFx('fx-glow', t.x, t.y, { width: t.range * 1.6, height: t.range * 1.6, alpha: 0.55 })) {
+          this.effects.pulse(t.x, t.y, t.range, 0xfff26b);
+        }
         targets.forEach((e) => {
           e.stun(def.stun, this.clock); // 보스는 홀리지 않음 (stunImmune)
           this.damageEnemy(e, t.damage);
@@ -589,7 +600,7 @@ export default class GameScene extends Phaser.Scene {
       case 'swallow': {
         const base = t.sprite.scale;
         this.tweens.add({ targets: t.sprite, scaleX: base * 1.3, scaleY: base * 0.8, duration: 150, yoyo: true });
-        this.effects.puff(first.x, first.y);
+        if (!this.effects.playFx('fx-whirl', first.x, first.y, { width: 80, height: 80 })) this.effects.puff(first.x, first.y);
         this.killEnemy(first, def.bonus);
         break;
       }
@@ -702,9 +713,10 @@ export default class GameScene extends Phaser.Scene {
     this.refreshUi();
   }
 
-  damageEnemy(enemy, damage) {
+  // fx: 맞을 때 보여 줄 공격 효과 프레임 이름 (없으면 하얀 반짝이)
+  damageEnemy(enemy, damage, fx = null) {
     if (!enemy.alive) return;
-    this.effects.sparkle(enemy.x, enemy.y);
+    if (!fx || !this.effects.playFx(fx, enemy.x, enemy.y, { width: 56, height: 56 })) this.effects.sparkle(enemy.x, enemy.y);
     if (enemy.hit(damage, this.clock)) this.killEnemy(enemy);
   }
 
@@ -770,8 +782,13 @@ export default class GameScene extends Phaser.Scene {
     if (this.ended) return;
     this.paused = !this.paused;
     this.pauseOverlay.setVisible(this.paused);
-    if (this.paused) this.tweens.pauseAll();
-    else this.tweens.resumeAll();
+    if (this.paused) {
+      this.tweens.pauseAll();
+      this.anims.pauseAll(); // 물고기·적의 움직임 프레임도 멈춘다
+    } else {
+      this.tweens.resumeAll();
+      this.anims.resumeAll();
+    }
     this.refreshUi();
   }
 
@@ -779,6 +796,7 @@ export default class GameScene extends Phaser.Scene {
     if (this.ended) return;
     this.speed = this.speed > 1 ? 1 : 2;
     this.tweens.timeScale = this.speed;
+    this.anims.globalTimeScale = this.speed; // 2배속이면 헤엄도 2배 빠르게
     this.refreshUi();
   }
 

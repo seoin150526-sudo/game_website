@@ -1,11 +1,29 @@
 import Phaser from 'phaser';
 import { FONT_FAMILY, COLORS } from '../config.js';
-import { TEX } from '../gfx/placeholders.js';
+import { TEX, animKey, playAnim } from '../gfx/placeholders.js';
 
 // 화면 효과 모음 (GDD 10장)
 export default class Effects {
   constructor(scene) {
     this.scene = scene;
+  }
+
+  // 힉스필드 공격 효과 프레임을 한 번 재생하고 지운다. 그림이 없으면 false (코드로 그린 효과를 대신 씀)
+  // opts: width, height(보이는 크기), rotation, originX, alpha, depth
+  playFx(key, x, y, { width, height, rotation = 0, originX = 0.5, alpha = 1, depth = 39 } = {}) {
+    if (!this.scene.anims.exists(animKey(key))) return false;
+    const fx = this.scene.add.sprite(x, y, `${key}-1`).setOrigin(originX, 0.5).setRotation(rotation).setAlpha(alpha).setDepth(depth);
+    if (width) fx.displayWidth = width;
+    if (height) fx.displayHeight = height;
+    fx.play(animKey(key));
+    fx.once('animationcomplete', () => fx.destroy());
+    return true;
+  }
+
+  // 두 점 사이를 잇는 효과 (번개, 물살): 그림을 시작점에서 끝점까지 늘이고 돌린다
+  playFxBetween(key, x1, y1, x2, y2, thickness) {
+    const length = Math.hypot(x2 - x1, y2 - y1);
+    return this.playFx(key, x1, y1, { width: length, height: thickness, rotation: Math.atan2(y2 - y1, x2 - x1), originX: 0 });
   }
 
   // 공격이 맞으면 하얀 반짝이
@@ -120,10 +138,14 @@ export default class Effects {
   }
 
   // 날치: 물 위로 뛰어올랐다가 목표에 떨어진다. 떨어지는 순간 onLand()
-  leap(texture, x1, y1, target, onLand) {
-    const fish = this.scene.add.image(x1, y1, texture).setDepth(45);
+  // home: 제자리에 있는 날치 그림. 뛰는 동안 숨겼다가, 적에게 떨어진 뒤 제자리로 돌아오면 다시 보인다
+  leap(home, texture, x1, y1, target, onLand) {
+    const fish = this.scene.add.sprite(x1, y1, texture).setDepth(45);
+    playAnim(fish, texture); // 날개를 퍼덕이며 난다
+    home.setVisible(false);
     const x2 = target.x;
     const y2 = target.y;
+    const arc = (tw) => fish.setScale(1 + Math.sin(tw.progress * Math.PI) * 0.8); // 높이 뛰는 느낌
     fish.setFlipX(x2 < x1);
     this.scene.tweens.add({
       targets: fish,
@@ -131,11 +153,24 @@ export default class Effects {
       y: y2,
       duration: 450,
       ease: 'Sine.inOut',
-      onUpdate: (tw) => fish.setScale(1 + Math.sin(tw.progress * Math.PI) * 0.8), // 높이 뛰는 느낌
+      onUpdate: arc,
       onComplete: () => {
-        fish.destroy();
-        this.ripple(x2, y2, 0x7fc8ff, 34);
+        if (!this.playFx('fx-splash', x2, y2, { width: 88, height: 88 })) this.ripple(x2, y2, 0x7fc8ff, 34);
         onLand();
+        // 다시 뛰어올라 제자리로 돌아간다
+        fish.setFlipX(x1 < x2);
+        this.scene.tweens.add({
+          targets: fish,
+          x: x1,
+          y: y1,
+          duration: 400,
+          ease: 'Sine.inOut',
+          onUpdate: arc,
+          onComplete: () => {
+            fish.destroy();
+            if (home.active) home.setVisible(true); // 그사이 팔렸으면 그대로 둔다
+          },
+        });
       },
     });
   }

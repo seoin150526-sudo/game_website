@@ -1,6 +1,70 @@
 // 코드로 그린 임시 그림. src/images에 같은 이름의 그림을 넣으면 그 그림으로 바뀐다 (imageAssets.js).
 // 시점: 완전히 위에서 내려다본 모습. 물고기와 사람은 오른쪽을 보고 있게 그린다 (게임이 방향에 맞춰 돌린다).
-import { createTextureFromImage } from './imageAssets.js';
+import { createTextureFromImage, hasImage } from './imageAssets.js';
+
+// ---------- 움직임 프레임 ----------
+// src/images에 "<이름>-1.png, <이름>-2.png ..."가 있으면 차례로 넘기는 움직임(애니메이션)을 만든다.
+// 예: tower-squirt-1.png ~ tower-squirt-4.png → 'tower-squirt-anim'
+// 1초에 몇 장 넘길지 (기본 6장). 적은 헤엄을 조금 더 빨리
+const ANIM_FPS = { default: 6, enemy: 8 };
+export const animKey = (key) => `${key}-anim`;
+
+function createFrameAnimation(scene, key, w, h, { fps, repeat = -1 } = {}) {
+  const frames = [];
+  for (let i = 1; i <= 12 && hasImage(scene, `${key}-${i}`); i += 1) {
+    createTextureFromImage(scene, `${key}-${i}`, w, h, { trim: false });
+    frames.push({ key: `${key}-${i}` });
+  }
+  if (frames.length < 2) return false;
+  // 기본 그림도 1번 프레임과 똑같이 맞춘다 (움직임이 없을 때 위치가 튀지 않게)
+  createTextureFromImage(scene, key, w, h, { trim: false });
+  if (!scene.anims.exists(animKey(key))) {
+    const rate = fps ?? (key.startsWith('enemy-') ? ANIM_FPS.enemy : ANIM_FPS.default);
+    scene.anims.create({ key: animKey(key), frames, frameRate: rate, repeat });
+  }
+  return true;
+}
+
+// 공격 효과 프레임: src/images/<이름>-1.png ~ -4.png (ASSETS.md 7장)
+// size: 텍스처 크기 (게임에서는 상황에 맞게 늘이거나 줄여서 보여 준다)
+export const FX = {
+  'fx-splash': { size: [96, 96], fps: 16 }, // 물총고기 물줄기가 맞을 때, 날치가 떨어질 때
+  'fx-shockwave': { size: [160, 160], fps: 14 }, // 복어가 부풀 때 퍼지는 충격파
+  'fx-lightning': { size: [192, 64], fps: 16 }, // 전기뱀장어 번개 (물고기 → 적으로 늘여서)
+  'fx-slash': { size: [224, 72], fps: 16 }, // 청새치 관통 물살 (사거리 끝까지 늘여서)
+  'fx-whirl': { size: [112, 112], fps: 12 }, // 조개가 삼킬 때 소용돌이
+  'fx-ink': { size: [96, 96], fps: 14 }, // 해마·해룡 먹물이 맞을 때
+  'fx-glow': { size: [160, 160], fps: 12 }, // 초롱아귀 빛이 퍼질 때
+};
+
+// ---------- 방향별 자세 ----------
+// 옆모습(오른쪽)이 기본이고, 왼쪽은 좌우를 뒤집는다. 위·아래는 따로 그린 자세가 있으면 그걸 쓴다
+const DIRECTIONS = ['up', 'down'];
+const VERTICAL_ANGLE = 30; // 이 각도(도)보다 위/아래면 위·아래 자세
+
+// (dx, dy) 쪽을 보게 한다. 자세가 바뀌어도 헤엄치던 프레임 순서는 이어서 재생한다
+export function faceToward(sprite, key, dx, dy) {
+  if (Math.abs(dx) > 0.5) sprite.setFlipX(dx < 0);
+  const elevation = (Math.atan2(-dy, Math.abs(dx)) * 180) / Math.PI;
+  let pose = key;
+  if (elevation > VERTICAL_ANGLE && sprite.scene.anims.exists(animKey(`${key}-up`))) pose = `${key}-up`;
+  else if (elevation < -VERTICAL_ANGLE && sprite.scene.anims.exists(animKey(`${key}-down`))) pose = `${key}-down`;
+  const want = animKey(pose);
+  if (!sprite.scene.anims.exists(want) || sprite.anims.currentAnim?.key === want) return;
+  const index = sprite.anims.currentFrame ? sprite.anims.currentFrame.index - 1 : 0;
+  const frames = sprite.scene.anims.get(want).frames.length;
+  const paused = sprite.anims.isPaused;
+  sprite.play({ key: want, startFrame: index % frames });
+  if (paused) sprite.anims.pause();
+}
+
+// 움직임이 있으면 재생한다 (모두 같은 박자로 움직이지 않게 시작 프레임을 섞는다)
+export function playAnim(sprite, key) {
+  const anim = sprite.scene.anims.get(animKey(key));
+  if (!anim) return false;
+  sprite.play({ key: animKey(key), startFrame: Math.floor(Math.random() * anim.frames.length) });
+  return true;
+}
 
 export const TEX = {
   squirt: 'tower-squirt',
@@ -72,7 +136,9 @@ export function createPlaceholders(scene) {
   const make = (key, w, h, draw) => {
     // 직접 넣은 그림이 있으면 그걸 쓴다. 힉스필드 그림은 옆모습이라 크기를 따로 정한다 (IMAGE_SIZES)
     const [iw, ih] = IMAGE_SIZES[key] ?? [w, h];
-    if (createTextureFromImage(scene, key, iw, ih)) {
+    if (createFrameAnimation(scene, key, iw, ih) || createTextureFromImage(scene, key, iw, ih)) {
+      // 방향별 자세: <이름>-up-1.png ~ (위를 보는/올라가는 자세), <이름>-down-1.png ~ (아래)
+      DIRECTIONS.forEach((dir) => createFrameAnimation(scene, `${key}-${dir}`, iw, ih));
       SIZES[key] = [iw, ih];
       return;
     }
@@ -330,4 +396,6 @@ export function createPlaceholders(scene) {
   g.destroy();
   // 배경 그림 (임시 그림 없음: 넣었을 때만 만든다)
   [TEX.mapBg, TEX.menuBg].forEach((key) => createTextureFromImage(scene, key, ...SIZES[key]));
+  // 공격 효과 (한 번 재생하고 사라짐). 그림이 없으면 Effects.js가 코드로 그린 효과를 대신 쓴다
+  Object.entries(FX).forEach(([key, { size, fps }]) => createFrameAnimation(scene, key, ...size, { fps, repeat: 0 }));
 }

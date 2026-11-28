@@ -34,10 +34,11 @@ export function preloadImageAssets(scene) {
 }
 
 // 그림이 있으면 w×h 텍스처를 만들고 true. 없으면 false (임시 그림을 그린다)
-export function createTextureFromImage(scene, key, w, h) {
+// trim: 투명한 여백을 잘라낼지. 움직임 프레임은 프레임끼리 위치가 맞아야 해서 자르지 않는다
+export function createTextureFromImage(scene, key, w, h, { trim = true } = {}) {
   if (!hasImage(scene, key)) return false;
   const source = scene.textures.get(RAW(key)).getSourceImage();
-  const canvas = fitImage(source, w, h, FILL.has(key));
+  const canvas = fitImage(source, w, h, FILL.has(key), trim);
   if (scene.textures.exists(key)) scene.textures.remove(key);
   const tex = scene.textures.createCanvas(key, w, h);
   tex.getContext().drawImage(canvas, 0, 0);
@@ -46,14 +47,14 @@ export function createTextureFromImage(scene, key, w, h) {
 }
 
 // 원본 그림을 w×h 안에 맞춰 넣는다.
-function fitImage(source, w, h, fill) {
+function fitImage(source, w, h, fill, trim = true) {
   const { canvas, ctx } = newCanvas(w, h);
   if (fill) {
     const step = shrink(source, 0, 0, source.width, source.height, w, h);
     ctx.drawImage(step.canvas, step.x, step.y, step.w, step.h, 0, 0, w, h);
     return canvas;
   }
-  const box = opaqueBounds(source);
+  const box = trim ? opaqueBounds(source) : { x: 0, y: 0, w: source.width, h: source.height };
   if (!box) return canvas; // 완전히 투명한 그림
   const scale = Math.min(w / box.w, h / box.h);
   const dw = Math.max(1, Math.round(box.w * scale));

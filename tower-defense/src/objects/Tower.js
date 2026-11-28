@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { TOWERS, UPGRADE, RANGE_TILES, TILE } from '../config.js';
-import { TEX } from '../gfx/placeholders.js';
+import { TEX, playAnim, faceToward } from '../gfx/placeholders.js';
 import { cellCenter } from '../systems/MapGrid.js';
 
 // 좌우로 뒤집지 않는 물고기 (조개는 늘 그대로)
@@ -21,7 +21,7 @@ export default class Tower {
     this.disabledUntil = 0; // 작살에 맞으면: 공격 못 함
 
     this.base = scene.add.circle(x, y, 26, 0x7fd3ff, 0.08).setStrokeStyle(1, 0x7fd3ff, 0.25).setDepth(9);
-    this.sprite = scene.add.image(x, y, TEX[type]).setDepth(10);
+    this.sprite = scene.add.sprite(x, y, TEX[type]).setDepth(10);
     this.pips = scene.add.graphics().setDepth(11);
     this.setType(type, now);
   }
@@ -31,7 +31,10 @@ export default class Tower {
     this.def = TOWERS[type];
     this.level = 1;
     this.placedAt = now;
+    this.sprite.stop();
     this.sprite.setTexture(TEX[type]).setScale(1);
+    playAnim(this.sprite, TEX[type]);
+    this.bobPhase = Math.random() * Math.PI * 2;
     this.base.setFillStyle(0x7fd3ff, 0.08).setStrokeStyle(1, 0x7fd3ff, 0.25);
     this.drawPips();
   }
@@ -109,6 +112,13 @@ export default class Tower {
   update(dtMs, enemies, now) {
     const disabled = now < this.disabledUntil;
     const slowed = now < this.slowUntil;
+    // 제자리에서 살짝 위아래로 떠 있는 느낌
+    this.sprite.y = this.y + Math.sin(now / 650 + this.bobPhase) * 2.5;
+    // 방해받으면 움직임도 멈추거나 느려진다
+    this.sprite.anims.timeScale = slowed ? 0.5 : 1;
+    if (disabled) this.sprite.anims.pause();
+    else if (this.sprite.anims.isPaused) this.sprite.anims.resume();
+
     if (disabled) this.sprite.setTint(0x6b6b6b);
     else if (slowed) this.sprite.setTint(0x8fb8ff);
     else this.sprite.clearTint();
@@ -119,10 +129,10 @@ export default class Tower {
     if (this.def.attack === 'swallow') targets = targets.filter((e) => e.def.swallowable !== false);
     if (targets.length === 0) return null;
 
-    // 그림은 옆에서 본 모습이라 돌리지 않고, 목표가 왼쪽에 있으면 좌우만 뒤집는다
-    if (!NO_FLIP.has(this.type)) {
+    // 그림은 옆모습이라 돌리지 않는다. 목표 쪽으로 좌우를 뒤집고, 위·아래에 있으면 위·아래 자세로 바꾼다
+    if (!NO_FLIP.has(this.type) && this.def.attack !== 'leap') {
       const t = targets[0];
-      if (Math.abs(t.x - this.x) > 4) this.sprite.setFlipX(t.x < this.x);
+      faceToward(this.sprite, TEX[this.type], t.x - this.x, t.y - this.y);
     }
     if (this.cooldown > 0) return null;
     this.cooldown = this.interval;

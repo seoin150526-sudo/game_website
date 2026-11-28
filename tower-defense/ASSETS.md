@@ -230,3 +230,50 @@ python scripts/make-map-background.py
 - 그래서 게임은 물고기·적을 **돌리지 않고, 왼쪽을 볼 때 좌우만 뒤집는다.**
 - 옆모습 그림의 게임 속 크기는 `src/gfx/placeholders.js`의 `IMAGE_SIZES`에서 정한다.
 
+---
+
+## 7. 움직임 프레임·방향 자세·공격 효과 (2026-11-28, v0.5.0)
+
+그림 한 장 대신 **프레임 여러 장을 차례로 넘겨** 움직이게 했다. 원본 시트는 `art/higgsfield/anim/`.
+
+### 파일 이름 규칙 (`src/images/`)
+| 이름 | 뜻 |
+|---|---|
+| `<이름>-1.png` ~ `<이름>-4.png` | 헤엄치는 프레임 (다이버는 8장). 1초에 6장(적은 8장) 넘긴다 |
+| `<이름>-up-1.png` ~ | 위를 보는/올라가는 자세 프레임 |
+| `<이름>-down-1.png` ~ | 아래를 보는/내려가는 자세 프레임 |
+| `fx-<효과>-1.png` ~ | 공격 효과 프레임 (한 번 재생하고 사라짐) |
+
+- 프레임이 2장 이상 있으면 자동으로 움직인다. 없으면 한 장짜리 그림을 그대로 쓴다
+- **왼쪽**은 오른쪽 그림을 뒤집어 쓴다. 목표·가는 방향이 30도보다 위/아래면 up/down 자세로 바꾼다
+- 감전되면 움직임이 멈추고, 느려지면 움직임도 느려지고, 일시정지·2배속에도 맞춘다
+- 물고기는 제자리에서 살짝 떠 있고(위아래로 흔들림), 적도 헤엄치며 살짝 흔들린다 (코드)
+
+### 만든 것
+| 종류 | 그림 |
+|---|---|
+| 헤엄 프레임 | 물고기 9종, 적 5종 |
+| 위/아래 자세 | 물총고기·복어·전기뱀장어·청새치·해마·해룡·초롱아귀 (조개는 방향 없음, 날치는 뛰어오르는 공격이라 제외) |
+| 아래 자세 (적) | 다이버·낚싯대 어부·작살 어부(아래로 헤엄), 나룻배·잠수함(앞모습). 지금 길에는 위로 가는 구간이 없어 위 자세는 없음 |
+| 공격 효과 | `fx-splash` 물총·날치 착지, `fx-shockwave` 복어, `fx-lightning` 전기뱀장어, `fx-slash` 청새치, `fx-whirl` 조개, `fx-ink` 해마·해룡, `fx-glow` 초롱아귀 |
+
+### 프레임 시트 만드는 프롬프트 (힉스필드)
+```
+Pixel art animation sprite sheet: 4 frames of the SAME <캐릭터 설명>, side view facing right,
+arranged in a 2x2 grid (frame 1 top-left, frame 2 top-right, frame 3 bottom-left, frame 4 bottom-right),
+each frame centered in its own quarter with wide empty space around it, on a flat solid pure green #00FF00 background.
+Identical size, colors and design in every frame; <움직임 설명>, and the movement must be clearly visible between frames.
+16-bit pixel art, bold dark outline, limited palette, no text, no numbers, no labels, no shadows.
+```
+- 위/아래 자세: `swimming diagonally UPWARD: the whole body is tilted about 45 degrees so the head points to the upper right ...`
+- 한 장에 4프레임을 같이 만들어야 프레임끼리 모양이 똑같다
+
+### 자르기
+```bash
+python scripts/cut-frames.py art/higgsfield/anim/tower-squirt.png tower-squirt
+```
+- 4장을 **같은 상자**로 자르고 무게중심을 맞춰서 프레임마다 흔들리지 않는다
+- 칸 수가 다르면 뒤에 `가로 세로` (예: 다이버 `2 4`), 잘못 나온 칸은 `SKIP=1` 처럼 뺀다
+- 자른 뒤 자동으로 게임 크기로 줄인다 (`scripts/shrink-images.py`, 긴 변 192px, 효과 256px)
+- 시트에 칸 테두리가 그려져 나와도 얇은 선은 자동으로 지운다. 테두리가 그림에 붙은 칸은 `SKIP`으로 뺀다
+
