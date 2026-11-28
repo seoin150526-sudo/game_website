@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>fish! 그림 미리보기</title>
+  <style>
+    :root { color-scheme: dark; }
+    body { margin: 0; padding: 24px 16px 48px; background: #04101f; color: #e8f6ff; font-family: 'Malgun Gothic', system-ui, sans-serif; }
+    h1 { margin: 0 0 4px; font-size: 22px; }
+    p.note { margin: 0 0 16px; color: #9fbcd8; font-size: 14px; line-height: 1.6; }
+    .bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 20px; font-size: 14px; }
+    .bar label { display: flex; align-items: center; gap: 6px; }
+    h2 { font-size: 16px; margin: 28px 0 10px; color: #7fd3ff; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; }
+    .grid.wide { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+    .card { background: #0a1f36; border: 1px solid #1d3d5e; border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 6px; }
+    .card.replaced { border-color: #4fd18b; }
+    .pic { height: 130px; display: flex; align-items: center; justify-content: center; border-radius: 4px; overflow: hidden; }
+    .wide .pic { height: 180px; }
+    .pic.checker { background: repeating-conic-gradient(#16304d 0% 25%, #0f2640 0% 50%) 0 0 / 16px 16px; }
+    .pic.sea { background: #0b2a4a; }
+    .pic img { image-rendering: pixelated; max-width: 100%; max-height: 100%; }
+    .empty { color: #6f8aa5; font-size: 13px; text-align: center; padding: 8px; }
+    .name { font-family: Consolas, monospace; font-size: 13px; word-break: break-all; }
+    .meta { font-size: 12px; color: #9fbcd8; }
+    .tag { font-size: 11px; padding: 1px 6px; border-radius: 999px; align-self: flex-start; }
+    .tag.code { background: #1d3d5e; color: #bfe3ff; }
+    .tag.image { background: #1d4a33; color: #9ff0c4; }
+  </style>
+</head>
+<body>
+  <h1>fish! 그림 미리보기</h1>
+  <p class="note">
+    게임에 쓰이는 그림 전체입니다. 개발 서버에서만 열립니다 (<code>npm run dev</code> → <code>/assets-preview.html</code>). 게임 빌드에는 들어가지 않습니다.<br />
+    <b>파일 이름</b>대로 <code>tower-defense/src/images/</code>에 그림을 넣으면 바뀝니다. 힉스필드 프롬프트는 <code>tower-defense/ASSETS.md</code>.
+    <b style="color:#4fd18b">초록 테두리</b> = 직접 넣은 그림으로 바뀐 것.
+  </p>
+  <div class="bar">
+    <label>확대 <select id="zoom"><option>1</option><option selected>2</option><option>3</option><option>4</option></select>배</label>
+    <label>배경 <select id="bg"><option value="checker" selected>투명 격자</option><option value="sea">바다색</option></select></label>
+    <span id="count"></span>
+  </div>
+  <div id="groups"></div>
+  <div id="phaser" style="width:1px;height:1px;overflow:hidden;position:absolute;left:-10px"></div>
+  <script type="module" src="./src/tools/assetsPreview.js"></script>
+</body>
+</html>

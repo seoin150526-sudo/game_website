@@ -1,0 +1,20 @@
+{
+  "name": "fish-tower-defense",
+  "version": "0.3.1",
+  "private": true,
+  "type": "module",
+  "description": "용왕이 되어 물고기로 용궁을 지키는 바닷속 타워 디펜스 게임 fish!",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "build:site": "vite build --mode site --outDir dist-site && node scripts/copy-to-site.mjs",
+    "layout": "node scripts/make-map-layout.mjs"
+  },
+  "dependencies": {
+    "phaser": "^3.90.0"
+  },
+  "devDependencies": {
+    "vite": "^7.3.7"
+  }
+}

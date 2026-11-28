@@ -24,6 +24,12 @@
       "runtimeExecutable": "python",
       "runtimeArgs": ["-m", "http.server", "5191", "--directory", "survival/release/itch-test"],
       "port": 5191, "autoPort": false
+    },
+    {
+      "name": "fish-dev",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["tower-defense/node_modules/vite/bin/vite.js", "tower-defense", "--port", "5192", "--strictPort"],
+      "port": 5192, "autoPort": false
     }
   ]
 }
