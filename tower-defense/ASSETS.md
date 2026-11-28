@@ -188,3 +188,45 @@ backgroundAdjust: { x: 0, y: 0, scaleX: 1, scaleY: 1 },
 
 많이 어긋나면 숫자로 고치기보다 **배치도를 참고 이미지로 다시 넣어 새로 만드는 것**이 낫다.
 반대로 그림이 마음에 들어서 **길을 그림에 맞추고 싶으면**, `src/mapData.js`의 `path`(길의 꺾이는 칸)와 `decor`(꾸밈 칸)를 바꾸고 `npm run layout`으로 배치도를 다시 만든다.
+
+---
+
+## 6. 실제로 만든 방법 (2026-11-28, v0.4.0)
+
+힉스필드 **Nano Banana Pro**(1:1, 1K)로 그림 7장을 만들어 전부 바꿨다. 원본은 `art/higgsfield/`에 있다.
+
+| 원본 | 내용 | 들어간 곳 |
+|---|---|---|
+| `sheet-fish.png` | 물고기 9종을 한 장에 (3×3, 초록 배경) | `tower-*.png` 9개 |
+| `sheet-enemies.png` | 다이버·낚싯대 어부·작살 어부·나룻배·잠수함 | `enemy-*.png` 5개 |
+| `sheet-icons.png` | 동전·하트·해·달·물방울·먹물 | `icon-*.png`, `proj-*.png` 6개 |
+| `sheet-decor.png` | 용궁·해초·불가사리·말미잘·바위·산호·거북이 | `art/higgsfield/parts/`, `deco-*.png` |
+| `tex-seabed.png`, `tex-sand.png` | 바다 바닥, 흙길 무늬 (반복용) | 맵 배경 재료 |
+| `menu-bg.png` | 시작 화면 그림 | `menu-background.png` (아래쪽 16:9로 자름) |
+
+### 한 장에 여러 개 만들기 (스프라이트 시트)
+- 한 장에 여러 그림을 같이 만들면 **스타일이 저절로 똑같아진다.**
+- 배경은 **아주 진한 초록(#00FF00)**으로 만들게 하고, 아래 스크립트가 초록을 지우고 하나씩 잘라 준다.
+
+```bash
+python scripts/cut-sprites.py art/higgsfield/sheet-fish.png tower-squirt tower-puffer tower-eel tower-marlin tower-clam tower-seahorse tower-seadragon tower-flyingfish tower-anglerfish
+```
+
+- 이름 순서: 시트에서 **위 줄부터, 왼쪽 → 오른쪽**. 건너뛸 그림은 `-`
+- 한 그림만 다시 만들고 싶으면 힉스필드에서 그 그림만 초록 배경으로 만들어 `cut-sprites.py <파일> <이름>`으로 넣으면 된다
+
+### 맵 배경은 조립해서 만든다
+힉스필드 페이지에 참고 이미지를 올리는 대신, 바닥·흙길 무늬와 꾸밈 그림을 따로 만들고 **`src/mapData.js`의 길 위치대로 조립**한다. 그래서 길이 항상 정확히 맞는다.
+
+```bash
+python scripts/make-map-background.py
+```
+
+- 길·꾸밈 위치를 바꾸면 이 명령만 다시 실행하면 된다
+- 모래는 분위기에 맞게 0.75배 어둡게, 가장자리는 조금 어둡게(비네트) 처리한다
+
+### 시점: 옆모습으로 바꿈
+- 위에서 내려다본 물고기는 알아보기 어려워서, 힉스필드가 그린 **옆모습**을 그대로 썼다. (맵 바닥은 위에서 본 모습)
+- 그래서 게임은 물고기·적을 **돌리지 않고, 왼쪽을 볼 때 좌우만 뒤집는다.**
+- 옆모습 그림의 게임 속 크기는 `src/gfx/placeholders.js`의 `IMAGE_SIZES`에서 정한다.
+

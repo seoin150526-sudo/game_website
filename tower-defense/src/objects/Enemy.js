@@ -58,7 +58,7 @@ export default class Enemy {
       const dx = to.x - this.x;
       const dy = to.y - this.y;
       const left = Math.hypot(dx, dy);
-      if (left > 0) this.sprite.setRotation(Math.atan2(dy, dx));
+      if (Math.abs(dx) > 0.5) this.sprite.setFlipX(dx < 0); // 옆모습 그림: 왼쪽으로 갈 때만 뒤집기
       if (move >= left) {
         this.x = to.x;
         this.y = to.y;

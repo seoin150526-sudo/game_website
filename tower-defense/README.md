@@ -5,7 +5,7 @@
 - 기획서: [GDD.md](GDD.md)
 - 바뀐 점: [CHANGELOG.md](CHANGELOG.md)
 - 그림 목록·힉스필드 프롬프트: [ASSETS.md](ASSETS.md)
-- 지금 단계: **그림 준비 (v0.3.0)**. MVP: 물고기 6종(+해룡 진화) + 낮 전용 날치·밤 전용 초롱아귀, 적 4종, 보스, 15웨이브, 낮/밤
+- 지금 단계: **힉스필드 그림 (v0.4.0)**. MVP: 물고기 6종(+해룡 진화) + 낮 전용 날치·밤 전용 초롱아귀, 적 4종, 보스, 15웨이브, 낮/밤
 
 ## 실행하기
 
@@ -59,6 +59,16 @@ art/               맵 배치도 (npm run layout)
 1. [ASSETS.md](ASSETS.md)의 프롬프트로 힉스필드에서 그림을 만든다
 2. 파일 이름대로 `src/images/`에 넣는다
 3. http://localhost:5192/assets-preview.html 에서 확인한다
+
+힉스필드 시트(초록 배경)를 잘라 넣기, 맵 배경 다시 조립하기 (ASSETS.md 6장):
+
+```bash
+python scripts/cut-sprites.py art/higgsfield/sheet-fish.png tower-squirt tower-puffer ...
+```
+
+```bash
+python scripts/make-map-background.py
+```
 
 맵 배치도 다시 만들기:
 

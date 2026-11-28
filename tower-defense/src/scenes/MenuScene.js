@@ -33,7 +33,7 @@ export default class MenuScene extends Phaser.Scene {
     }
 
     this.add
-      .text(CX, 190, 'fish!', {
+      .text(CX, 130, 'fish!', {
         fontFamily: FONT_FAMILY,
         fontSize: '120px',
         fontStyle: 'bold',
@@ -44,7 +44,7 @@ export default class MenuScene extends Phaser.Scene {
       .setOrigin(0.5)
       .setDepth(10);
     this.add
-      .text(CX, 282, '바다로 쳐들어오는 사람들로부터 용궁을 지켜라', {
+      .text(CX, 218, '바다로 쳐들어오는 사람들로부터 용궁을 지켜라', {
         fontFamily: FONT_FAMILY,
         fontSize: '24px',
         color: '#9fd4ff',
@@ -52,8 +52,8 @@ export default class MenuScene extends Phaser.Scene {
       .setOrigin(0.5)
       .setDepth(10);
 
-    new Button(this, CX, 400, '시작', () => this.scene.start('Game'), { width: 260, height: 64, fontSize: 26 }).setDepth(10);
-    new Button(this, CX, 484, '게임 방법', () => this.showHelp(), { width: 260, height: 56, fontSize: 22 }).setDepth(10);
+    new Button(this, CX, 590, '시작', () => this.scene.start('Game'), { width: 260, height: 64, fontSize: 26 }).setDepth(10);
+    new Button(this, CX, 662, '게임 방법', () => this.showHelp(), { width: 260, height: 56, fontSize: 22 }).setDepth(10);
     this.input.keyboard.on('keydown-ENTER', () => {
       if (!this.help) this.scene.start('Game');
     });

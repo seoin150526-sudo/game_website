@@ -9,7 +9,7 @@ const GROUPS = [
   ['① 물고기', ['squirt', 'puffer', 'eel', 'marlin', 'clam', 'seahorse', 'seadragon', 'flyingfish', 'anglerfish'], false],
   ['② 적·보스', ['diver', 'angler', 'harpoon', 'boat', 'sub'], false],
   ['③ 맵 배경·시작 화면', ['mapBg', 'menuBg'], true],
-  ['④ 꾸밈 (맵 배경을 만들면 필요 없음)', ['seaweed', 'starfish', 'anemone'], false],
+  ['④ 꾸밈 (맵 배경을 만들면 필요 없음)', ['seaweed', 'starfish', 'anemone', 'rock', 'coral', 'turtle'], false],
   ['⑤ UI 아이콘·투사체', ['coin', 'heart', 'sun', 'moon', 'water', 'ink'], false],
   ['그림으로 바꾸지 않는 것 (효과)', ['spark', 'bubble'], false],
 ];

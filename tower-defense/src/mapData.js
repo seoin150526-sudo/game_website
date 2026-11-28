@@ -28,6 +28,9 @@ export const MAP = {
     { type: 'starfish', col: 14, row: 8 },
     { type: 'anemone', col: 1, row: 8 },
     { type: 'anemone', col: 6, row: 0 },
+    { type: 'rock', col: 13, row: 0 },
+    { type: 'coral', col: 10, row: 8 },
+    { type: 'turtle', col: 18, row: 3 },
   ],
   // 힉스필드 맵 배경(map-background.png)의 길이 게임 속 길과 조금 어긋날 때 고치는 값 (ASSETS.md 5장)
   // x, y: 오른쪽·아래로 몇 px 옮길지 (음수면 왼쪽·위) / scaleX, scaleY: 가로·세로 몇 배로 늘릴지

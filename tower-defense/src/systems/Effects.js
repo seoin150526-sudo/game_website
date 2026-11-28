@@ -124,7 +124,7 @@ export default class Effects {
     const fish = this.scene.add.image(x1, y1, texture).setDepth(45);
     const x2 = target.x;
     const y2 = target.y;
-    fish.setRotation(Math.atan2(y2 - y1, x2 - x1));
+    fish.setFlipX(x2 < x1);
     this.scene.tweens.add({
       targets: fish,
       x: x2,

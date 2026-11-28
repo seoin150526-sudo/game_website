@@ -1,6 +1,6 @@
 {
   "name": "fish-tower-defense",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "description": "용왕이 되어 물고기로 용궁을 지키는 바닷속 타워 디펜스 게임 fish!",

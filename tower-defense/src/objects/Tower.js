@@ -3,8 +3,8 @@ import { TOWERS, UPGRADE, RANGE_TILES, TILE } from '../config.js';
 import { TEX } from '../gfx/placeholders.js';
 import { cellCenter } from '../systems/MapGrid.js';
 
-// 방향을 돌리지 않는 물고기 (조개는 늘 그대로)
-const NO_ROTATE = new Set(['clam']);
+// 좌우로 뒤집지 않는 물고기 (조개는 늘 그대로)
+const NO_FLIP = new Set(['clam']);
 
 // 칸에 설치된 물고기
 export default class Tower {
@@ -119,10 +119,10 @@ export default class Tower {
     if (this.def.attack === 'swallow') targets = targets.filter((e) => e.def.swallowable !== false);
     if (targets.length === 0) return null;
 
-    if (!NO_ROTATE.has(this.type) && this.def.attack !== 'leap') {
+    // 그림은 옆에서 본 모습이라 돌리지 않고, 목표가 왼쪽에 있으면 좌우만 뒤집는다
+    if (!NO_FLIP.has(this.type)) {
       const t = targets[0];
-      const angle = Math.atan2(t.y - this.y, t.x - this.x);
-      this.sprite.setRotation(Phaser.Math.Angle.RotateTo(this.sprite.rotation, angle, 0.25));
+      if (Math.abs(t.x - this.x) > 4) this.sprite.setFlipX(t.x < this.x);
     }
     if (this.cooldown > 0) return null;
     this.cooldown = this.interval;

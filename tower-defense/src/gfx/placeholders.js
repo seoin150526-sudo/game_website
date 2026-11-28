@@ -24,6 +24,9 @@ export const TEX = {
   seaweed: 'deco-seaweed',
   starfish: 'deco-starfish',
   anemone: 'deco-anemone',
+  rock: 'deco-rock',
+  coral: 'deco-coral',
+  turtle: 'deco-turtle',
   coin: 'icon-coin',
   heart: 'icon-heart',
   spark: 'fx-spark',
@@ -31,6 +34,30 @@ export const TEX = {
   // 임시 그림이 없고, 그림을 넣었을 때만 쓰는 배경
   mapBg: 'map-background',
   menuBg: 'menu-background',
+};
+
+// 직접 넣은 그림(옆모습)일 때의 게임 속 크기. 그림 비율은 지키고 이 상자 안에 맞춘다
+const IMAGE_SIZES = {
+  [TEX.squirt]: [58, 58],
+  [TEX.puffer]: [56, 56],
+  [TEX.eel]: [58, 58],
+  [TEX.marlin]: [62, 62],
+  [TEX.clam]: [52, 52],
+  [TEX.seahorse]: [56, 56],
+  [TEX.seadragon]: [62, 62],
+  [TEX.flyingfish]: [62, 62],
+  [TEX.anglerfish]: [60, 60],
+  [TEX.diver]: [60, 42],
+  [TEX.angler]: [60, 44],
+  [TEX.harpoon]: [60, 44],
+  [TEX.boat]: [100, 44],
+  [TEX.sub]: [170, 70],
+  [TEX.water]: [14, 16],
+  [TEX.ink]: [20, 20],
+  [TEX.coin]: [18, 18],
+  [TEX.heart]: [20, 18],
+  [TEX.sun]: [26, 26],
+  [TEX.moon]: [24, 26],
 };
 
 // 그림 크기 (ASSETS.md의 "게임 속 크기"와 같다)
@@ -43,8 +70,13 @@ export function createPlaceholders(scene) {
   if (scene.textures.exists(TEX.squirt)) return;
   const g = scene.make.graphics({ x: 0, y: 0 }, false);
   const make = (key, w, h, draw) => {
+    // 직접 넣은 그림이 있으면 그걸 쓴다. 힉스필드 그림은 옆모습이라 크기를 따로 정한다 (IMAGE_SIZES)
+    const [iw, ih] = IMAGE_SIZES[key] ?? [w, h];
+    if (createTextureFromImage(scene, key, iw, ih)) {
+      SIZES[key] = [iw, ih];
+      return;
+    }
     SIZES[key] = [w, h];
-    if (createTextureFromImage(scene, key, w, h)) return; // 직접 넣은 그림이 있으면 그걸 쓴다
     g.clear();
     draw(g);
     g.generateTexture(key, w, h);
@@ -256,6 +288,23 @@ export function createPlaceholders(scene) {
     }
     g.fillStyle(0x7a2450).fillCircle(22, 22, 11);
     g.fillStyle(0xe27aa8).fillCircle(22, 22, 5);
+  });
+
+  // 바위·산호·거북이 (맵 배경 그림이 없을 때만 쓰는 꾸밈)
+  make(TEX.rock, 48, 40, (g) => {
+    g.fillStyle(0x3d4a52).fillEllipse(24, 22, 42, 30);
+    g.fillStyle(0x5a6a73).fillEllipse(20, 18, 26, 16);
+    g.fillStyle(0x4f6b3a).fillEllipse(30, 10, 10, 5);
+  });
+  make(TEX.coral, 40, 44, (g) => {
+    g.lineStyle(5, 0xd9544f);
+    g.lineBetween(20, 42, 20, 10).lineBetween(20, 26, 8, 12).lineBetween(20, 22, 32, 8).lineBetween(26, 16, 34, 20);
+  });
+  make(TEX.turtle, 52, 44, (g) => {
+    g.fillStyle(0x4f7a5a).fillEllipse(12, 10, 14, 8).fillEllipse(12, 34, 14, 8).fillEllipse(34, 10, 12, 7).fillEllipse(34, 34, 12, 7);
+    g.fillStyle(0x6f9a7a).fillCircle(46, 22, 6);
+    g.fillStyle(0x2f5a44).fillEllipse(24, 22, 34, 28);
+    g.fillStyle(0x4a7f5f).fillEllipse(24, 22, 24, 18);
   });
 
   // 동전 (16×16)
